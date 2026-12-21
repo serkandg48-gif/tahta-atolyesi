@@ -183,9 +183,12 @@
         sec();
         if (!vs.length || !cs.length) { tbl.replaceChildren(h("p", "Hece kurmak için en az bir ünlü ve bir ünsüz ses öğrenilmiş olmalı.")); return; }
         const cell = (t) => h("button.m-blok", { onclick: () => T.speak(t), style: { "--c": "#F6E4C0", fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(26px,3vw,40px)", padding: "8px 14px", minWidth: "84px" } }, t);
-        tbl.replaceChildren(h("table", { style: { borderCollapse: "separate", borderSpacing: "8px" } },
+        const tablo = (cs) => h("table", { style: { borderCollapse: "separate", borderSpacing: "8px" } },
           h("tr", h("td"), vs.map((v) => h("th", { style: { fontFamily: "var(--display)", fontSize: "28px", color: "#e2473b" } }, v))),
-          cs.map((c) => h("tr", { style: { opacity: L.includes(c) ? 1 : 0.55 } }, h("th", { style: { fontFamily: "var(--display)", fontSize: "28px", color: "#2e9bd6", paddingRight: "8px" } }, c), vs.map((v) => h("td", cell(order === "uu" ? c + v : order === "uu2" ? v + c : c + v + c)))))));
+          cs.map((c) => h("tr", { style: { opacity: L.includes(c) ? 1 : 0.55 } }, h("th", { style: { fontFamily: "var(--display)", fontSize: "28px", color: "#2e9bd6", paddingRight: "8px" } }, c), vs.map((v) => h("td", cell(order === "uu" ? c + v : order === "uu2" ? v + c : c + v + c))))));
+        /* geniş ekranda (tahta) satırlar yan yana iki tabloya bölünür: hepsi aynı anda görünür */
+        const iki = innerWidth >= 1400 && cs.length > 8, yari = Math.ceil(cs.length / 2);
+        tbl.replaceChildren(h("div", { style: { display: "flex", gap: "40px", justifyContent: "center", alignItems: "flex-start" } }, iki ? [tablo(cs.slice(0, yari)), tablo(cs.slice(yari))] : tablo(cs)));
       }
       host.append(h("div.row", h("div.seg", [["uu", "ünsüz + ünlü (na)"], ["uu2", "ünlü + ünsüz (an)"], ["uuu", "ünsüz + ünlü + ünsüz (nan)"]].map(([v, l]) => h("button", { "aria-pressed": String(v === order), onclick: (e) => { order = v; e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.target))); paint(); } }, l))),
         h("div.seg", [["tum", "Bütün sesler"], ["ogr", "Öğrendiklerimiz"]].map(([v, l]) => h("button", { "aria-pressed": String(v === kapsam), onclick: (e) => { kapsam = v; e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.target))); paint(); } }, l))),

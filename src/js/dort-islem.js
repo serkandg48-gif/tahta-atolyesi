@@ -59,7 +59,7 @@
           const tasinir = (el, hedef, f) => {
             el.classList.add("tasinir"); let bas = null;
             el.addEventListener("pointerdown", (e) => { bas = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); el.classList.add("tut"); });
-            el.addEventListener("pointermove", (e) => { if (bas) el.style.transform = `translate(${e.clientX - bas.x}px,${e.clientY - bas.y}px)`; });
+            el.addEventListener("pointermove", (e) => { if (bas) { const k = T.zum(el); el.style.transform = `translate(${(e.clientX - bas.x) / k}px,${(e.clientY - bas.y) / k}px)`; } });
             el.addEventListener("pointerup", (e) => { if (!bas) return; const d = Math.hypot(e.clientX - bas.x, e.clientY - bas.y); bas = null; el.style.pointerEvents = "none";
               const alt = document.elementFromPoint(e.clientX, e.clientY); el.style.pointerEvents = ""; el.style.transform = ""; el.classList.remove("tut");
               if (d < 10 || !hedef || (alt && alt.closest(hedef))) f(); });

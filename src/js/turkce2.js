@@ -245,7 +245,7 @@ JSON: {"baslik":"", "metin":"", "kelimeler":[{"k":"","a":""}], "coktan":[{"s":""
           secilen != null ? [h("div.nk-soru", { style: { "--c": N1K[secilen][1] } }, N1K[secilen][0]), h("p.sb-line", N1K[secilen][2])] : h("p.sb-line", "Okuduğumuz metin için çarkı çevir."),
           kisi ? h("div.sb-who", T.avatar(kisi.name, 48), h("b", { style: { fontSize: "26px" } }, kisi.name)) : null,
           h("div.row", h("button.btn.big", { onclick: cevir }, T.icon("dice"), "Çarkı çevir"),
-            h("button.btn.c-chalk", { onclick: () => { kisi = T.pick(present()); if (kisi) T.speak(kisi.name); ciz(); } }, T.icon("class"), "Kim cevaplayacak?")));
+            h("button.btn.c-chalk", { onclick: () => { kisi = T.pick(present()); if (kisi) T.speakAd(kisi.name); ciz(); } }, T.icon("class"), "Kim cevaplayacak?")));
       }
       ciz();
       if (T.cark3B) T.cark3B(cHost, null, { sure: 3.4 }).then((x) => { if (!x) return svgYap(); ck = x; ck.kur(N1K.map(([ad, renk]) => ({ ad, renk }))); ck.r.domElement.style.cursor = "pointer"; ck.r.domElement.addEventListener("click", cevir); });

@@ -309,6 +309,14 @@ const cihazSesi = (text, lang, hiz) => new Promise((res) => {
   u.onend = () => res(); u.onerror = () => res();
   speechSynthesis.speak(u);
 });
+/* Öğrenci adı: internete hiç gitmez. Yalnızca cihazın kendi (çevrim dışı) Türkçe sesi varsa okunur, yoksa ad ekranda görünür. */
+T.speakAd = function (ad) {
+  ad = String(ad || "").trim(); if (!ad) return;
+  T.sesDur();
+  let v = null; try { v = speechSynthesis.getVoices().find((x) => /^tr/i.test(x.lang) && x.localService); } catch (e) {}
+  if (!v) return;
+  const u = new SpeechSynthesisUtterance(ad); u.lang = "tr-TR"; u.voice = v; u.rate = 0.9; speechSynthesis.speak(u);
+};
 T.speak = async function (text, lang = "tr", opt = {}) {
   text = String(text || "").trim(); if (!text) return;
   T.sesDur(); const no = T._sesNo; sesPill(true);
@@ -378,6 +386,8 @@ T.dragMove = function (handle, { onStart, onMove, onEnd } = {}) {
     handle.addEventListener("pointercancel", up);
   });
 };
+/* Alan büyütülmüş ya da küçültülmüşse (T.sigdir) parmağın gittiği yolu alanın kendi ölçüsüne çevirmek için kat sayı */
+T.zum = (el) => (el && el.currentCSSZoom) || 1;
 /* SVG içinde istemci koordinatını SVG koordinatına çevirir. */
 T.svgPoint = function (svg, cx, cy) {
   const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy;

@@ -1,3 +1,6 @@
+/* Onest (SIL OFL): site yazı tipi. Okul ağında dış adresler kapalı olsa da çalışsın diye sitenin içinde durur. */
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url(vendor/onest/onest-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url(vendor/onest/onest-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
 /* Andika (SIL OFL): tek katlı a, kuyruklu l ve t; ilk okumada harf biçimi dik temel harfe en yakın yazı tipi */
 @font-face { font-family: "Andika"; font-weight: 400; font-display: swap; src: url(vendor/andika/andika-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Andika"; font-weight: 700; font-display: swap; src: url(vendor/andika/andika-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -3513,3 +3516,17 @@ html.arac-sayfa .dn-kok { height: calc(100vh - 190px); }
 .oyun-konu button[aria-pressed="true"] small { background: rgba(255,255,255,.25); }
 /* Sayı bağları: sahne ekranın yüksekliğine göre küçülsün, üst düğmeler okunur kalsın */
 .mz-oyun .bn-svg { max-height: calc(100vh - 330px); width: auto; max-width: 100%; display: block; margin: 0 auto; }
+
+/* Akıllı tahta: geniş ekranda etkinlik alanı genişler; büyütmeyi T.sigdir yapar */
+@media (min-width: 1500px) { .view-inner.etkinlik { max-width: 1840px; } .view-inner.etkinlik.dar { max-width: 1500px; } }
+/* Parmakla kullanılan küçük denetimler */
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; flex: none; }
+input[type="range"] { height: 32px; }
+/* Fotoğraf zeminin üstünde duran tanıtım cümlesi okunaklı olsun */
+.view.pencere .stage-wrap .sb-line:not(.paper *, .sb-card *, .mat *) { background: rgba(255,255,255,.9); border-radius: 12px; padding: 8px 14px; width: fit-content; max-width: 100%; color: #1B2A4A; }
+/* Etkinlik başlığı, saat ve etiketler: fotoğrafın koyu yerinde kaybolmasın */
+.view.pencere .stage-bar.tek-serit { background: rgba(255,255,255,.86); border-radius: 16px; padding: 4px 8px; }
+.view.pencere .stage-wrap :is(.readout, .mz-soru, .fk-etiket, .gs-gir, .ks-kendi, .ks-olcek, .di-hk, .dy-tip, .ot-puan, .fk-ekle, .gr-ekle) { background: rgba(255,255,255,.88); border-radius: 12px; padding: 4px 12px; color: #1B2A4A; }
+.view.pencere .stage-wrap :is(.mz-soru, .readout, .dy-tip) { width: fit-content; } .view.pencere .stage-wrap .mz-soru { margin-left: auto; margin-right: auto; }
+/* Deney tablosu: telefonda grafik üstte, tablo altta */
+.dn-iki { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; } @media (max-width: 760px) { .dn-iki { grid-template-columns: minmax(0, 1fr); } }

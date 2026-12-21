@@ -212,7 +212,7 @@
         const p = { pay, payda, x: 0, y: 84 + (sira++ % 8) * 58, el }; parcalar.push(p); alan.append(el); yerlestir(p);
         let tut = null;
         el.addEventListener("pointerdown", (e) => { if (e.target.closest(".ks-sil")) return; tut = { sx: e.clientX, sy: e.clientY, x: p.x, y: p.y }; el.setPointerCapture(e.pointerId); el.classList.add("tut"); });
-        el.addEventListener("pointermove", (e) => { if (!tut) return; const w = px(); p.x = tut.x + (e.clientX - tut.sx) / w; p.y = Math.max(70, tut.y + (e.clientY - tut.sy));
+        el.addEventListener("pointermove", (e) => { if (!tut) return; const w = px(), zk = T.zum(el); p.x = tut.x + (e.clientX - tut.sx) / zk / w; p.y = Math.max(70, tut.y + (e.clientY - tut.sy) / zk);
           /* bütünün başına ve diğer parçaların ucuna yapışır */
           const uclar = [0, 1, ...parcalar.filter((q) => q !== p).flatMap((q) => [q.x, q.x + q.pay / q.payda])]; const yak = uclar.find((u) => Math.abs(u - p.x) * w < 12); if (yak != null) p.x = yak;
           yerlestir(p); });

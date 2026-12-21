@@ -92,7 +92,7 @@
       const key = "wordwall";
       const s = T.store.get(); s.wordwall = s.wordwall || ["merak", "sorgulamak", "gözlem", "tahmin", "deney", "kanıt", "sonuç", "kavram", "öğrenme", "araştırma"];
       const inp = h("input.in", { placeholder: "Yeni kelime yaz, Enter'a bas", style: { maxWidth: "380px" } });
-      const wall = h("div.m-mantar", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px,1fr))", gap: "22px 16px", alignContent: "start", minHeight: "320px" } });
+      const wall = h("div.m-mantar", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px,1fr))", gap: "22px 16px", alignContent: "start", minHeight: "320px" } });
       const tones = ["#ffc233", "#ef5b3b", "#2e9bd6", "#6cc04a", "#8a5cd0", "#f27ba9"];
       function paint() {
         const by = {}; s.wordwall.slice().sort((a, b) => a.localeCompare(b, "tr")).forEach((w) => { const l = T.trUpper(w[0]); (by[l] = by[l] || []).push(w); });
@@ -164,7 +164,7 @@
           ...rows.map((r, i) => h("div.row", { style: { gap: "6px", flexWrap: "nowrap" } }, mk(r[0], (v) => (r[0] = +v || 0)), mk(r[1], (v) => (r[1] = +String(v).replace(",", ".") || 0)), h("button.btn.sm.icon.c-tomato", { "aria-label": "Satırı sil", onclick: () => { rows.splice(i, 1); paint(); } }, T.icon("trash")))),
           h("button.btn.sm.c-chalk", { onclick: () => { const last = rows[rows.length - 1] || [0, 0]; rows.push([last[0] + (rows.length > 1 ? rows[rows.length - 1][0] - rows[rows.length - 2][0] : 1), last[1]]); paint(); } }, T.icon("plus"), "Ölçüm ekle"));
       }
-      host.append(h("div", { style: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: "16px" } }, mat, tb),
+      host.append(h("div.dn-iki", mat, tb),
         h("div.row", btn("leaf", "timer", "Ders ekranına zamanlayıcı koy", () => T.board.add("timer", { data: { mod: "kronometre" } })), btn("chalk", "reset", "Tabloyu boşalt", () => { rows = [[0, 0]]; paint(); }),
           h("span.hint", "Beklenen sonuç çıkmazsa tabloyu silmeyin: farklı çıkan ölçüm, neyin değiştiğini konuşmak için en iyi kanıttır.")));
       paint();

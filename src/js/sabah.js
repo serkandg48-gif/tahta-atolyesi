@@ -227,7 +227,7 @@
     const cuma = new Date().getDay() === 5;
     const kutlanan = T.dogumGunuOlanlar(c).concat(cuma ? [1, 2].flatMap((i) => { const t = new Date(); t.setDate(t.getDate() + i); return T.dogumGunuOlanlar(c, t); }) : []);
     body.append(
-      kutlanan.length ? h("div.sb-dogum", h("span.sb-pasta", "🎂"), h("div", h("b", "Bugün " + kutlanan.map((x) => x.name).join(" ve ") + " için kutlama günü!"), h("p", cuma && !T.dogumGunuOlanlar(c).length ? "Hafta sonundaki doğum gününü bugünden kutlayalım." : "Hep birlikte iyi ki doğdun diyelim.")), h("button.btn.c-sun", { onclick: () => { T.sound.ok && T.sound.ok(); T.konfeti && T.konfeti(); T.speak("İyi ki doğdun " + kutlanan.map((x) => x.name).join(" ve ") + "!"); } }, "Kutlayalım")) : null,
+      kutlanan.length ? h("div.sb-dogum", h("span.sb-pasta", "🎂"), h("div", h("b", "Bugün " + kutlanan.map((x) => x.name).join(" ve ") + " için kutlama günü!"), h("p", cuma && !T.dogumGunuOlanlar(c).length ? "Hafta sonundaki doğum gününü bugünden kutlayalım." : "Hep birlikte iyi ki doğdun diyelim.")), h("button.btn.c-sun", { onclick: () => { T.sound.ok && T.sound.ok(); T.konfeti && T.konfeti(); T.speak("İyi ki doğdun!"); /* ad ekranda yazar, internetteki sese gönderilmez */ } }, "Kutlayalım")) : null,
       h("div.sb-hero", h("div", h("div.sb-big", hr < 12 ? "Günaydın" : "Merhaba", ", " + c.name + "!"), h("p", `Bugün ${T.longDate()}. ${mevsim(new Date().getMonth())} mevsimindeyiz.`))),
       h("div.sb-grid2",
         h("div.sb-card", h("h3", "Bugün hava nasıl?"), h("p.hint", "Pencereden bakalım, birlikte seçelim."), havaBox),
@@ -235,7 +235,7 @@
           h("h3", "Sınıfımız"),
           taken ? h("p.sb-line", h("b", c.students.length - yok.length + " / " + c.students.length), " arkadaşımız burada.", yok.length ? h("span.hint", " Bugün aramızda olmayanlar: " + yok.map((x) => x.name).join(", ") + ".") : " Herkes burada!") : h("p.sb-line", "Yoklama henüz alınmadı. ", h("button.btn.sm.c-chalk", { onclick: () => T.go("sinif") }, "Yoklama al")),
           duties.length ? h("div.sb-duties", duties.map(([g, st]) => h("div.sb-duty", T.avatar(st.name, 40), h("div", h("small", g), h("b", st.name))))) : h("p.hint", "Sınıfım bölümünden görevli atayabilirsin."))),
-      h("div.sb-card.sb-soru", h("h3", "Günün sorusu"), h("div.sb-quote", gununu(SORULAR)), h("div.row", h("button.btn.c-chalk", { onclick: (e) => { const st = T.pick(presentStudents()); if (st) { e.currentTarget.closest(".sb-soru").querySelector(".sb-who").replaceChildren(T.avatar(st.name, 44), h("b", st.name)); T.speak(st.name); } } }, T.icon("class"), "Kim cevaplayacak?"), h("div.sb-who"))));
+      h("div.sb-card.sb-soru", h("h3", "Günün sorusu"), h("div.sb-quote", gununu(SORULAR)), h("div.row", h("button.btn.c-chalk", { onclick: (e) => { const st = T.pick(presentStudents()); if (st) { e.currentTarget.closest(".sb-soru").querySelector(".sb-who").replaceChildren(T.avatar(st.name, 44), h("b", st.name)); T.speakAd(st.name); } } }, T.icon("class"), "Kim cevaplayacak?"), h("div.sb-who"))));
   }
 
   /* 2. Takvim: dün, bugün, yarın + ay takvimi */
@@ -339,7 +339,7 @@
         h("small", ad),
         h("button.sb-ans", { onclick: () => { kaydet((x) => { x.islem = x.islem || {}; x.islem[i] = !x.islem[i]; }); if (!acik) { T.sound.ok(); T.speak(String(cev)); } paintOps(); } }, acik ? String(cev) : "?"),
         st ? h("div.sb-who", T.avatar(st.name, 34), h("b", st.name)) :
-          h("button.btn.sm.c-chalk", { onclick: () => { const pool = presentStudents().filter((x) => !Object.values(gunVeri().kim || {}).includes(x.id)); const p = T.pick(pool.length ? pool : presentStudents()); if (!p) return; kaydet((x) => { x.kim = x.kim || {}; x.kim[i] = p.id; }); T.speak(p.name); paintOps(); } }, T.icon("class"), "Kim söyleyecek?"));
+          h("button.btn.sm.c-chalk", { onclick: () => { const pool = presentStudents().filter((x) => !Object.values(gunVeri().kim || {}).includes(x.id)); const p = T.pick(pool.length ? pool : presentStudents()); if (!p) return; kaydet((x) => { x.kim = x.kim || {}; x.kim[i] = p.id; }); T.speakAd(p.name); paintOps(); } }, T.icon("class"), "Kim söyleyecek?"));
     }));
     paintOps();
     const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10;

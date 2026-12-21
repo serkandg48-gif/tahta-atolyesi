@@ -5,7 +5,7 @@ Akıllı tahta için ders ekranı, yoklama, sınıf yönetimi, matematik manipü
 ## Klasörler
 
 - `src/index.html`: sayfa iskeleti
-- `src/styles.css`: bütün görünüm (ilkokul ve ortaokul temaları)
+- `src/styles.css` ve `src/theme.css`: bütün görünüm
 - `src/js/`: modüller. Yükleme sırası `build.py` içinde yazılı.
 - `dist/index.html`: tek dosyalık derlenmiş sürüm
 
@@ -21,11 +21,19 @@ python3 build.py
 2. Cloudflare Pages'te depoyu bağla. Yayın klasörü: `dist`.
 3. Adres `projeadi.pages.dev` olur. Alan adını sonra bağlarsın.
 
-## Sıradaki adımlar
+## Dış bağımlılık yok
 
-- Firebase ile Google girişi ve bulut kayıt (`src/js/store.js` içindeki load/save).
-- Gemini anahtarını sunucu tarafına taşıma (Cloudflare Pages Functions).
-- Yazı tiplerini dosyaya gömme ve internetsiz çalışma (PWA).
+Yazı tipleri (Andika, Onest), QR, PDF ve 3B kütüphaneleri `src/vendor/` içindedir. Okul ağı dış adresleri kapatsa da site açılır.
+İnternet isteyen yerler: Google ile giriş, yapay zekâ, doğal ses, MEB kitapları, Openverse görsel arama, Spotify.
+
+## Tahtada boyut
+
+`T.sigdir` (src/js/math-sense.js) etkinliği ekrana göre küçültür ya da geniş ekranda büyütür. Parmakla taşınan parçalarda
+piksel farkı `T.zum(el)` ile bölünmelidir.
+
+## Gizlilik kuralı
+
+Öğrenci adı `T.speak` ile okunmaz (internetteki sese gider). Ad için yalnızca `T.speakAd` kullanılır.
 
 ## Google ile giriş ve yapay zekâ
 

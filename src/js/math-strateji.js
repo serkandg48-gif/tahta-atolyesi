@@ -208,7 +208,7 @@
       let tur = "carp", a, b, parca, cevaplar, kalan, bolum, toplamOk = false, kesik = new Set();
       const kap = h("div.mz-oyun"); host.append(kap);
       function yeni() {
-        if (tur === "carp") { a = T.pick([25, 12, 15, 14, 24, 35, 45, 18, 16, 21]); b = T.pick([16, 13, 14, 17, 12, 18, 23, 15]); parca = []; cevaplar = {}; toplamOk = false; kesik = new Set(); }
+        if (tur === "carp") { a = T.pick([25, 12, 15, 14, 24, 35, 45, 18, 16, 21]); b = T.pick([16, 13, 14, 17, 12, 18, 23, 15]); if (a > b) [a, b] = [b, a]; /* uzun kenar altta: kareler gerçek kare çizilir, büyük sayı parçalanır */ parca = []; cevaplar = {}; toplamOk = false; kesik = new Set(); }
         else { b = T.pick([14, 16, 18, 26, 12, 15, 24, 32, 7, 13]); const q = T.pick([22, 31, 21, 14, 32, 42, 101, 23, 213, 12]); a = b * q; kalan = a; bolum = []; }
         ciz();
       }
@@ -228,7 +228,7 @@
           izgara(x, p, "rgba(255,255,255,.75)");
           s.append(S("rect", { x, y: y0, width: w, height: Hh, fill: "none", stroke: "#1B2A4A", "stroke-width": 3 }));
           (w < 140 ? [a, "×", p] : [a + " × " + p]).forEach((l, j, L) => { const t = S("text", { x: x + w / 2, y: y0 + Hh / 2 + 9 + (j - (L.length - 1) / 2) * 30, "text-anchor": "middle", class: "mz-alan-t golgeli" }); t.textContent = l; s.append(t); });
-          const k = S("text", { x: x + w / 2, y: 28, "text-anchor": "middle", class: "mz-alan-k" }); k.textContent = p; s.append(k);
+          const k = S("text", { x: x + w / 2, y: 28, "text-anchor": "middle", class: "mz-alan-k" }); k.textContent = p; if (segler.length > 1 || top < b && !kesiyor) s.append(k);
           x += w;
         });
         if (kesiyor) {
@@ -252,7 +252,7 @@
           kesiyor && kesL.length ? h("div.mz-durum", b + " = " + segler.join(" + ")) : null,
           kesiyor ? h("div.row", { style: { justifyContent: "center", gap: "8px", flexWrap: "wrap" } },
             h("button.btn.c-leaf", { disabled: kesL.length ? null : true, onclick: () => { parca = segler.slice(); cevaplar = {}; toplamOk = false; ciz(); } }, T.icon("check"), "Bu parçalarla çarp"),
-            b > 10 && !kesik.has(10) ? h("button.btn.c-chalk", { onclick: () => { kesik = new Set([10]); ciz(); } }, T.icon("spark"), "İpucu: 10'dan kes") : null) : null,
+            b > 10 && !kesik.has(Math.floor(b / 10) * 10) ? h("button.btn.c-chalk", { onclick: () => { kesik = new Set([Math.floor(b / 10) * 10]); ciz(); } }, T.icon("spark"), "İpucu: " + ["", "10'dan", "20'den", "30'dan", "40'tan"][Math.floor(b / 10)] + " kes") : null) : null,
           h("div.row", { style: { justifyContent: "center" } }, h("button.btn.c-chalk", { onclick: () => { parca = []; cevaplar = {}; toplamOk = false; kesik = new Set(); ciz(); } }, T.icon("reset"), toplamOk ? "Başka türlü parçala" : "Baştan")));
       }
       function bolCiz() {

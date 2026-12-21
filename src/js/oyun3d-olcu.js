@@ -141,7 +141,7 @@
             const x = X0 + i * adim, butun = i % n === 0;
             const t = new THREE.Mesh(new THREE.CylinderGeometry(butun ? 0.48 : 0.4, butun ? 0.52 : 0.44, 0.22, 28), butun ? tamM : tasM); t.position.set(x, 0.15, 0); t.scale.z = 0.8; c.golge(t); grup.add(t);
             const v = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(0.6, adim * 0.48), Math.min(0.6, adim * 0.48), 0.8, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); v.position.set(x, 0.3, 0); v.userData.i = i; grup.add(v); u.tas.push({ t, v, x });
-            if (butun) { const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: c.sayiDoku(String(i / n), "#FFFFFF", "#EEF3F8", "#1B2A4A", true), transparent: true })); lab.rotation.x = -Math.PI / 2.6; lab.position.set(x, 0.32, 1.25); grup.add(lab); }
+            if (butun) { const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: c.sayiDoku(String(i / n), "#FFFFFF", "#EEF3F8", "#1B2A4A", true), transparent: true })); lab.scale.setScalar(0.85); lab.position.set(x, 0.42, 0.98); lab.quaternion.copy(c.kamera.quaternion); grup.add(lab); }
             else { const tick = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.4), new THREE.MeshBasicMaterial({ color: 0x1b2a4a })); tick.position.set(x, 0.1, 0.95); grup.add(tick); }
           }
           const cizgi = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, 0.06), new THREE.MeshBasicMaterial({ color: 0x1b2a4a })); cizgi.position.set(0, 0.1, 0.95); grup.add(cizgi);

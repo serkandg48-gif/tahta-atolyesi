@@ -3,7 +3,7 @@
   const { h } = T;
   T.toolPage = function (view, id) {
     const t = T.tools[id];
-    const wrap = h("div.view-inner");
+    const wrap = h("div.view-inner.etkinlik");
     const host = h("div.stage-wrap");
     if (t.compact) {
       const bar = h("div.stage-bar.tek-serit", h("button.btn.icon.c-chalk", { "aria-label": "Geri", onclick: () => T.go(t.back || "matematik") }, T.icon("back")), h("h2", t.title), h("div.grow"), h("div.serit-yuva"), T.seritSonu ? T.seritSonu(id) : null);
@@ -30,9 +30,11 @@
     t.render(host); T.sigdir(host);
     if (kitapVar && kitapAcik()) kitapYap(true);
   };
-  /* Araç ekrana sığmıyorsa tam ekrana gerek kalmadan küçülterek sığdırır (alt menünün üstünde kalır). Telefonda kapalı. */
+  /* Araç ekrana sığmıyorsa tam ekrana gerek kalmadan küçülterek sığdırır (alt menünün üstünde kalır). Telefonda kapalı.
+     Akıllı tahtada (geniş ekran) boş yer varsa aracı büyütür: arka sıradan da okunsun. Açılışta bir kez büyütür, ders sürerken boyu oynatmaz. */
+  const BUYUR = typeof Element !== "undefined" && "currentCSSZoom" in Element.prototype; /* eski tarayıcıda zoom dokunma yerini kaydırır, orada büyütme */
   T.sigdir = function (host) {
-    let z = 1, bekle = 0;
+    let z = 1, bekle = 0, buyumeSonu = Date.now() + 2500;
     const olc = () => {
       bekle = 0; if (!host.isConnected) return gozcu.disconnect();
       if (innerWidth <= 760) { if (z !== 1) { z = 1; host.style.zoom = ""; } return; }
@@ -40,13 +42,26 @@
       const dock = document.querySelector("#dock"), dr = dock && dock.offsetParent !== null ? dock.getBoundingClientRect() : null;
       const alt = dr && dr.top < innerHeight && dr.top > r.top ? dr.top - 10 : innerHeight - 10;
       const ust = r.top + (document.querySelector("#view") || document.documentElement).scrollTop * 0;
-      const yer = alt - ust; const yeni = dogal > yer + 4 ? Math.max(0.62, Math.floor((yer / dogal) * 100) / 100) : 1;
+      const yer = alt - ust;
+      const enCok = BUYUR && innerWidth >= 1500 && !host._bar && !host.querySelector(".dn-cerceve") ? Math.min(1.6, innerWidth / 1280) : 1;
+      if (enCok > 1 && Date.now() < buyumeSonu && !host.contains(document.activeElement)) {
+        /* en büyükten başla, sığan ilk boyda dur */
+        let sec = 0;
+        for (let k = enCok; k > 1.04; k -= 0.08) { host.style.zoom = String(k); if (host.getBoundingClientRect().height <= yer && host.scrollWidth <= host.clientWidth + 2) { sec = Math.round(k * 100) / 100; break; } }
+        if (sec) { z = sec; host.style.zoom = String(z); return; }
+        z = 1; host.style.zoom = ""; const r1 = host.getBoundingClientRect(); if (r1.height <= yer + 4) return;
+        /* genişledikçe boyu da uzayan araç (çizim alanı, harita): eski genişliğine dön, altı kesilmesin */
+        const kap = host.closest(".view-inner"); if (kap && !kap.classList.contains("dar")) { kap.classList.add("dar"); return olc(); }
+        z = Math.max(0.62, Math.floor((yer / r1.height) * 100) / 100); host.style.zoom = String(z); return;
+      }
+      if (z > 1) { if (dogal * z > yer + 4) { z = Math.max(1, Math.floor((yer / dogal) * 100) / 100); host.style.zoom = z === 1 ? "" : String(z); } return; }
+      const yeni = dogal > yer + 4 ? Math.max(0.62, Math.floor((yer / dogal) * 100) / 100) : 1;
       if (Math.abs(yeni - z) > 0.015) { z = yeni; host.style.zoom = z === 1 ? "" : String(z); }
     };
     const iste = () => { if (!bekle) bekle = requestAnimationFrame(olc); };
     const gozcu = new ResizeObserver(iste); gozcu.observe(host); Array.from(host.children).forEach((c) => gozcu.observe(c));
     new MutationObserver(() => { Array.from(host.children).forEach((c) => gozcu.observe(c)); iste(); }).observe(host, { childList: true });
-    addEventListener("resize", iste); setTimeout(iste, 60); setTimeout(iste, 600); setTimeout(iste, 1800);
+    addEventListener("resize", () => { buyumeSonu = Date.now() + 800; iste(); }); setTimeout(iste, 60); setTimeout(iste, 600); setTimeout(iste, 1800);
   };
   /* Ders ekranında aracı açan küçük kısayol */
   T.widgets.toollink = {

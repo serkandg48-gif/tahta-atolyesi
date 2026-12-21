@@ -63,7 +63,8 @@ export async function verifyGoogle(idToken, clientId) {
 
 /* ---------- Oturum jetonu (30 gün, HMAC imzalı) ---------- */
 async function hmacKey(env) {
-  const secret = env.SESSION_SECRET || ("oturum:" + (env.GEMINI_API_KEY || ""));
+  if (!env.SESSION_SECRET && !env.GEMINI_API_KEY) throw new Error("oturum anahtarı yok"); /* herkesin bildiği boş anahtarla imza kabul edilmez */
+  const secret = env.SESSION_SECRET || ("oturum:" + env.GEMINI_API_KEY);
   return crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 export async function makeSession(env, user) {

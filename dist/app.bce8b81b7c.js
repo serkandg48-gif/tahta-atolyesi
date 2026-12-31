@@ -1,4 +1,4 @@
-window.SURUM="cdcd78f8b0";
+window.SURUM="bce8b81b7c";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -15260,8 +15260,8 @@ T.KELIME_BANKASI = {"ü":{"hece":["ül","lü","ün","nü","üm","mü","üt","ük
         const slot = h("div.row", { style: { justifyContent: "center", minHeight: "90px", gap: "8px" } });
         const cards = h("div.row", { style: { justifyContent: "center", gap: "10px" } });
         const paintC = () => {
-          slot.replaceChildren(...hs.map((_, i) => h("div", { style: { minWidth: "110px", height: "84px", borderRadius: "14px", border: picked[i] ? "0" : "4px dashed #c9c2b2", background: picked[i] ? "#ffc233" : "transparent", display: "grid", placeItems: "center", fontFamily: "var(--display)", fontWeight: 800, fontSize: "44px" } }, picked[i] ? picked[i].x : "")));
-          cards.replaceChildren(...mixed.map((m) => h("button.btn.big.m-blok", { style: { "--c": "#5DADE2", fontSize: "44px", minWidth: "110px", fontFamily: "var(--display)", visibility: picked.includes(m) ? "hidden" : "visible" }, onclick: () => {
+          slot.replaceChildren(...hs.map((_, i) => h("div", { style: { minWidth: "150px", height: "112px", borderRadius: "14px", border: picked[i] ? "0" : "4px dashed #c9c2b2", background: picked[i] ? "#ffc233" : "transparent", display: "grid", placeItems: "center", fontFamily: "var(--display)", fontWeight: 800, fontSize: "64px" } }, picked[i] ? picked[i].x : "")));
+          cards.replaceChildren(...mixed.map((m) => h("button.btn.big.m-blok", { style: { "--c": "#5DADE2", fontSize: "64px", minWidth: "150px", minHeight: "104px", fontFamily: "var(--display)", visibility: picked.includes(m) ? "hidden" : "visible" }, onclick: () => {
             T.speak(m.x); picked.push(m); paintC();
             if (picked.length === hs.length) { const ok = picked.map((p) => p.x).join("") === w; if (ok) { score++; T.sound.ok(); setTimeout(() => T.speak(w), 400); setTimeout(next, 2000); } else { T.sound.no(); setTimeout(() => { picked = []; paintC(); }, 900); } }
           } }, m.x)));

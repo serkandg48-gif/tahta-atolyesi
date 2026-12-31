@@ -3558,4 +3558,4 @@ input[type="range"] { height: 32px; }
 .dn-sahne:has(> .dn-ritmik) .dn-tabak { width: 150px; min-height: 104px; }
 /* Kareli ızgara oyunları (Karınca turu, Alan ve çevre): çizim sahneye boyca sığsın, alt kenar kesilmesin */
 .dn-cerceve.olcekli .dn-izgara { max-height: 100%; display: grid; place-items: center; box-sizing: border-box; }
-.dn-cerceve.olcekli .dn-izgara .dn-svg { width: auto; height: auto; max-width: 560px; max-height: 330px; }
+.dn-cerceve.olcekli .dn-izgara .dn-svg { height: 330px; width: auto; max-width: 600px; }

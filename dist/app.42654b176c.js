@@ -1,4 +1,4 @@
-window.SURUM="57b3b56210";
+window.SURUM="42654b176c";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";

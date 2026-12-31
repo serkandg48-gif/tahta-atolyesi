@@ -91,7 +91,7 @@
     sayi: ["oyun-tirtil", "oyun-sayi-bagi", "strateji-sayi-baglari", "oyun-bloklari-say", "onluk-blok", "oyun-yumurta-kolisi", "oyun-timsah", "oyun-lav", "oyun-ritmik", "oyun-yuvarlama", "oyun-basamak-basket"],
     islem: ["oyun-denge", "kd-mat-3-2-8", "oyun-dogru-atisi", "tavsan-zipla", "strateji-sayi-dogrusu", "strateji-carpma-bolme", "kd-mat-3-2-4", "kd-mat-3-2-5", "kd-mat-3-2-1"],
     kesir: ["oyun-kesir-dogru", "oyun-havuz", "oyun-kesir-model"],
-    olcme: ["oyun-solucan", "oyun-cetvel", "oyun-alan-avi", "oyun-hacim", "oyun-para-say", "kd-mat-3-2-2"],
+    olcme: ["sinif-mahallesi", "oyun-solucan", "oyun-cetvel", "oyun-alan-avi", "oyun-hacim", "oyun-para-say", "kd-mat-3-2-2"],
     geo: ["oyun-oruntu-treni", "kd-mat-3-3-1", "kd-mat-3-3-4", "kd-mat-3-3-7", "kup-gorunum", "kup-kur", "kup-say"],
     veri: ["grafik-atolyesi", "kd-mat-3-4-1"],
   };

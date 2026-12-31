@@ -1,4 +1,4 @@
-window.SURUM="a46d14de79";
+window.SURUM="41b503e6d1";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -4178,7 +4178,7 @@ T.yuzen = TahtaYap("ana");
     sayi: ["oyun-tirtil", "oyun-sayi-bagi", "strateji-sayi-baglari", "oyun-bloklari-say", "onluk-blok", "oyun-yumurta-kolisi", "oyun-timsah", "oyun-lav", "oyun-ritmik", "oyun-yuvarlama", "oyun-basamak-basket"],
     islem: ["oyun-denge", "kd-mat-3-2-8", "oyun-dogru-atisi", "tavsan-zipla", "strateji-sayi-dogrusu", "strateji-carpma-bolme", "kd-mat-3-2-4", "kd-mat-3-2-5", "kd-mat-3-2-1"],
     kesir: ["oyun-kesir-dogru", "oyun-havuz", "oyun-kesir-model"],
-    olcme: ["oyun-solucan", "oyun-cetvel", "oyun-alan-avi", "oyun-hacim", "oyun-para-say", "kd-mat-3-2-2"],
+    olcme: ["sinif-mahallesi", "oyun-solucan", "oyun-cetvel", "oyun-alan-avi", "oyun-hacim", "oyun-para-say", "kd-mat-3-2-2"],
     geo: ["oyun-oruntu-treni", "kd-mat-3-3-1", "kd-mat-3-3-4", "kd-mat-3-3-7", "kup-gorunum", "kup-kur", "kup-say"],
     veri: ["grafik-atolyesi", "kd-mat-3-4-1"],
   };
@@ -6033,6 +6033,25 @@ T.yuzen = TahtaYap("ana");
     T.onLeave(() => clearInterval(timer));
     restart();
   }
+})();
+
+/* ---- mahalle.js ---- */
+/* Sınıf Mahallesi: sınıfın yıl boyunca birlikte büyüttüğü 3B mahalle (Pazar: ölçme, Fırın: kesirler).
+   Kendi sayfasında (mahalle/index.html) çalışır, burada çerçeve içinde açılır.
+   Kamera ve mikrofon izni yalnızca öğretmen "El ile" ya da "Söyleyerek cevapla" düğmesine basınca istenir. */
+(function () {
+  const { h } = T;
+  T.tools["sinif-mahallesi"] = {
+    cat: "oyun", ilk: 1, title: "Sınıf Mahallesi", icon: "home", tone: "sun", grades: [1, 4],
+    short: "Pıtır öğrenci seçer. Pazarda tartı, fırında kesir. Mahalle sınıfla büyür.",
+    render(host) {
+      const fr = h("iframe", {
+        src: "mahalle/index.html", title: "Sınıf Mahallesi", allow: "camera; microphone; fullscreen; autoplay",
+        style: { width: "100%", height: "calc(100vh - 170px)", minHeight: "520px", border: "0", borderRadius: "18px", display: "block", background: "#9fd3e8" },
+      });
+      host.append(fr);
+    },
+  };
 })();
 
 /* ---- grafik.js ---- */

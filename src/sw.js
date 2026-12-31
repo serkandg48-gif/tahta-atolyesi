@@ -15,6 +15,8 @@ self.addEventListener("fetch", (e) => {
   if (u.origin === location.origin && u.pathname.startsWith("/api/")) return;
   if (r.headers.has("range")) return;
   if (u.origin === location.origin && /^\/(muzik|ambiyans)\//.test(u.pathname)) return;
+  /* çerçeve içi sayfalar (Sınıf Mahallesi) ana sayfanın önbellek kaydının üstüne yazılmasın */
+  if (r.mode === "navigate" && r.destination === "iframe") return;
   if (r.mode === "navigate") {
     e.respondWith(fetch(r).then((y) => { const k = y.clone(); caches.open(ANA).then((c) => c.put("/", k)); return y; }).catch(() => caches.match("/")));
     return;

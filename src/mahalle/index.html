@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sınıf Mahallesi</title>
+<meta name="description" content="Akıllı tahta için 3B sınıf mahallesi prototipi. Pıtır adlı küçük robot sınıf listesinden bir öğrenciyi seçip tahtaya çağırıyor. Pazar tezgâhında gerçekçi çift kefeli terazi ile müşterilerin rastgele siparişleri tartılıyor. Fırında pasta eşit dilimlere kesilip simitler paylaştırılarak kesirler çalışılıyor. 1-4. sınıf düzeyleri var ve her doğru siparişle pazar ve fırın büyüyor. İlkokul matematik ölçme oyunu.">
+<style>
+@font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(../vendor/onest/onest-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(../vendor/onest/onest-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2113,U+A720-A7FF}
+:root{color-scheme:light;--ink:#1d2a33;--soft:#5b6b75;--card:rgba(255,255,255,.92);--acc:#e8492f;--teal:#0f8b8d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3e8;color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.ui{position:fixed;z-index:5}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;color:var(--ink);background:var(--card);border-radius:16px;min-height:48px;padding:10px 18px;box-shadow:0 4px 0 rgba(0,0,0,.12),0 10px 24px rgba(20,50,70,.18);transition:transform .12s}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#top{top:14px;left:14px;right:14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{background:var(--card);border-radius:18px;padding:10px 16px;box-shadow:0 10px 24px rgba(20,50,70,.15)}
+#brand b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+#brand span{font-size:13px;color:var(--soft)}
+#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#tools button{min-height:44px;padding:8px 14px;font-size:15px}
+#main{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:min(94vw,760px)}
+#main button{font-size:clamp(17px,2.2vw,22px);padding:16px 26px;min-height:64px;border-radius:22px}
+#main .p{background:var(--acc);color:#fff;box-shadow:0 5px 0 #a82d18,0 12px 26px rgba(160,40,20,.3)}
+#main .f{background:#a8642c;color:#fff;box-shadow:0 5px 0 #6e3d16,0 12px 26px rgba(110,60,20,.3)}
+#main .t{background:var(--teal);color:#fff;box-shadow:0 5px 0 #08595a,0 12px 26px rgba(10,90,90,.3)}
+.hide{display:none!important}
+#order{left:16px;top:96px;width:min(330px,42vw);background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:0 12px 28px rgba(20,50,70,.18)}
+#order small{color:var(--soft);font-weight:800}
+#order p{margin:6px 0 0;font-size:clamp(17px,2vw,21px);font-weight:800}
+#clock{left:50%;top:84px;transform:translateX(-50%);background:#1d2a33;color:#fff;border-radius:14px;padding:8px 16px;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+#hint{left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:14px 22px;font-weight:800;font-size:clamp(16px,2vw,21px);max-width:min(92vw,640px);text-align:center;box-shadow:0 12px 28px rgba(20,50,70,.18)}
+#back{right:16px;bottom:24px}
+#cuts{left:50%;bottom:104px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--card);border-radius:18px;padding:8px 12px;box-shadow:0 12px 28px rgba(20,50,70,.18)}
+#cuts span{font-weight:800;margin-right:4px}#cuts button{min-width:52px;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+#deliver{right:16px;bottom:96px;background:#2fa36b;color:#fff;font-size:20px;padding:14px 22px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;vertical-align:middle;margin:0 2px}.fr b{border-bottom:3px solid currentColor;padding:0 4px}.fr i{font-style:normal;font-weight:800}
+#dText ul{margin:6px 0 10px;padding-left:20px}#dText li{margin:4px 0}#dText p{margin:6px 0}
+.modal{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(15,30,40,.35);padding:16px}
+.box{background:#fff;border-radius:24px;padding:24px;width:min(560px,100%);box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.box h2{margin:0 0 6px;font-size:26px;line-height:1.15}
+.box p{margin:0 0 14px;color:var(--soft)}
+#qText,#dText{font-size:18px;color:var(--ink);font-weight:600}
+textarea{width:100%;height:220px;font:16px/1.5 Onest,sans-serif;border:2px solid #d6e1e6;border-radius:14px;padding:12px;resize:vertical}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.row .go{background:var(--teal);color:#fff}
+#reveal{position:fixed;inset:0;z-index:7;display:grid;place-items:start center;padding-top:86px;pointer-events:none}
+#reveal div{background:#fff;border-radius:26px;padding:18px 34px;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#reveal b{display:block;font-size:clamp(34px,6vw,64px);font-weight:900;line-height:1.05;color:var(--acc)}
+#reveal span{font-size:clamp(18px,2.4vw,26px);font-weight:800}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#quiz .ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+#quiz .ch button{font-size:26px;min-height:80px;background:#f1f6f8}
+#quiz .ch button.ok{background:#2fa36b;color:#fff}
+#quiz .ch button.no{background:#f3c9c0}
+#note{position:fixed;left:14px;bottom:10px;z-index:4;font-size:12px;color:#244;opacity:.75;pointer-events:none}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#9fd3e8;font-weight:900;font-size:22px;transition:opacity .6s}
+@media(max-width:640px){#order{top:auto;bottom:96px;left:12px;right:12px;width:auto}#brand b{font-size:18px}#tools button{padding:6px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="load">Mahalle kuruluyor…</div>
+<canvas id="c"></canvas>
+<canvas id="fx"></canvas>
+
+<div id="top" class="ui">
+  <div id="brand"><b>Sınıf Mahallesi</b><span id="cls"></span></div>
+  <div id="tools">
+    <button id="bList">Sınıf listesi</button>
+    <button id="bSnd">Ses: açık</button>
+    <button id="bReset">Baştan başlat</button>
+  </div>
+</div>
+
+<div id="main" class="ui">
+  <button id="bPick" class="p">Pıtır, bir öğrenci seçer misin?</button>
+  <button id="bGame" class="t">Pazar görevi</button>
+  <button id="bFirin" class="f">Fırın görevi</button>
+</div>
+
+<div id="clock" class="ui hide">00:00</div>
+<div id="order" class="ui hide"><small></small><p></p></div>
+<div id="hint" class="ui hide">Bir domatese dokunup sol kefeye koyar mısın?</div>
+<button id="back" class="ui hide">Mahalleye dön</button>
+<div id="cuts" class="ui hide"><span>Kaç eşit dilim?</span><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="8">8</button></div>
+<button id="deliver" class="ui hide">Teslim et</button>
+
+<div id="reveal" class="hide"><div><b id="rvName">Elif</b><span id="rvText">tahtaya gel, pazar seni bekliyor!</span></div></div>
+
+<div id="listM" class="modal hide">
+  <div class="box">
+    <h2>Sınıf listesi</h2>
+    <p>Her satıra bir öğrenci yaz. Pıtır seçtiği adı, liste bitene kadar tekrar seçmez.</p>
+    <label style="display:block;font-weight:800;margin-bottom:8px">Sınıf adı <input id="clsName" maxlength="20" style="font:inherit;font-size:16px;border:2px solid #d6e1e6;border-radius:12px;padding:8px 10px;margin-left:8px;width:140px"></label>
+    <textarea id="names" aria-label="Öğrenci adları"></textarea>
+    <div class="row"><button id="lCancel">Vazgeç</button><button id="lSave" class="go">Kaydet</button></div>
+  </div>
+</div>
+
+<div id="quiz" class="modal hide">
+  <div class="box">
+    <h2 id="qTitle">Terazi dengede!</h2>
+    <p id="qText"></p>
+    <div class="ch" id="qCh"></div>
+  </div>
+</div>
+
+<div id="doneM" class="modal hide">
+  <div class="box">
+    <h2 id="dTitle">Bugünkü pazar özeti</h2>
+    <div id="dText"></div>
+    <div class="row"><button id="dOk" class="go">Tamam</button></div>
+  </div>
+</div>
+
+<div id="note">Örnek isimlerle başlar. Kendi sınıfınızı "Sınıf listesi" düğmesinden girebilirsiniz.</div>
+
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"./vendor/"}}</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -34,6 +34,7 @@ JS_ORDER = [
     "math-sims.js",
     "math-middle.js",
     "math-games.js",
+    "mahalle.js",
     "grafik.js",
     "dort-islem.js",
     "sahne.js",
@@ -155,6 +156,11 @@ def main():
         shutil.copytree(SRC / "oyun3d", ROOT / "dist" / "oyun3d", dirs_exist_ok=True)
     if (SRC / "orman").exists():
         shutil.copytree(SRC / "orman", ROOT / "dist" / "orman", dirs_exist_ok=True)
+    # Sınıf Mahallesi kendi sayfası ve dosyalarıyla kopyalanır.
+    if (dist / "mahalle").exists():
+        shutil.rmtree(dist / "mahalle")
+    if (SRC / "mahalle").exists():
+        shutil.copytree(SRC / "mahalle", ROOT / "dist" / "mahalle", dirs_exist_ok=True)
     if (dist / "sahne").exists():
         shutil.rmtree(dist / "sahne")
     if (SRC / "sahne").exists():

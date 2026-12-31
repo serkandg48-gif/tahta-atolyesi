@@ -479,7 +479,7 @@ T.kisaAd = function (ad, liste) {
   const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#E8544E", "#9C1E1A"] };
   T.tabanBloklari = function (n, op = {}) {
     const H = Math.floor(n / 100), O = Math.floor((n % 100) / 10), B = n % 10, U = 12, P = U * 10;
-    const pAra = 26, cAra = 10, bes = 16, grupAra = 34, hucre = 18;
+    const pAra = 26, cAra = 10, bes = 16, grupAra = 34, hucre = 22, BU = 15;
     const sut = Math.min(H, 5), sat = Math.ceil(H / 5);
     const pW = H ? sut * P + (sut - 1) * pAra : 0, oW = O ? O * U + (O - 1) * cAra + (O > 5 ? bes : 0) : 0, bW = B ? 5 * hucre : 0;
     const W = pW + oW + bW + ((pW && (oW || bW)) ? grupAra : 0) + ((oW && bW) ? grupAra : 0), Hh = Math.max(sat * P + Math.max(0, sat - 1) * pAra, O ? P : 0, B ? 2 * hucre : 0);
@@ -495,7 +495,7 @@ T.kisaAd = function (ad, liste) {
     if (B) { const fy = P - 2 * hucre; s.append(el("rect", { x, y: fy, width: 5 * hucre, height: 2 * hucre, rx: 3, fill: "none", stroke: "#9AA6B8", "stroke-width": 1.2 }));
       s.append(el("line", { x1: x, y1: fy + hucre, x2: x + 5 * hucre, y2: fy + hucre, stroke: "#9AA6B8", "stroke-width": 1 }));
       for (let k = 1; k < 5; k++) s.append(el("line", { x1: x + k * hucre, y1: fy, x2: x + k * hucre, y2: fy + 2 * hucre, stroke: "#9AA6B8", "stroke-width": 1 }));
-      for (let i = 0; i < B; i++) s.append(el("rect", { x: x + (i % 5) * hucre + (hucre - U) / 2, y: fy + Math.floor(i / 5) * hucre + (hucre - U) / 2, width: U, height: U, rx: 2, fill: RENK.b[0], stroke: RENK.b[1], "stroke-width": 1.8 })); }
+      for (let i = 0; i < B; i++) s.append(el("rect", { x: x + (i % 5) * hucre + (hucre - BU) / 2, y: fy + Math.floor(i / 5) * hucre + (hucre - BU) / 2, width: BU, height: BU, rx: 2, fill: RENK.b[0], stroke: RENK.b[1], "stroke-width": 1.8 })); }
     return s;
   };
 })();

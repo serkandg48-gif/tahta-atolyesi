@@ -114,7 +114,7 @@ T.ai = (function () {
     }
     if (kapali) return null;
     if (!chromeMu) return T.h("p.hint.ai-not", "Kısa yapay zekâ işlerini kotasız yapmak için siteyi güncel Google Chrome ile açmanı öneririz. Bu tarayıcıda site çalışır, yapay zekâ sitenin ortak hakkını kullanır. ", kapat);
-    return T.h("p.hint.ai-not", "Bu bilgisayar Chrome'un kendi yapay zekâsını çalıştıramıyor (donanım yetmiyor ya da Chrome eski). Yapay zekâ sitenin ortak hakkıyla çalışmaya devam eder. ", kapat);
+    return T.h("p.hint.ai-not", "Bu bilgisayar Chrome'un kendi yapay zekâsını çalıştıramıyor (donanım yetmiyor, Chrome eski ya da model Türkçeyi henüz desteklemiyor). Yapay zekâ sitenin ortak hakkıyla çalışmaya devam eder. ", kapat);
   }
   async function yerelSor(prompt) {
     const s = await self.LanguageModel.create(Object.assign({ initialPrompts: [{ role: "system", content: "Türkiye'deki ilkokul öğretmenlerine yardım ediyorsun. Türkiye Türkçesiyle, TDK yazım kurallarına uygun yaz." }] }, YEREL_OPT));

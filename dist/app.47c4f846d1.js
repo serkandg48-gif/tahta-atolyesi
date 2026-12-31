@@ -1,4 +1,4 @@
-window.SURUM="e1f75724bd";
+window.SURUM="47c4f846d1";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -1076,7 +1076,7 @@ T.ai = (function () {
     }
     if (kapali) return null;
     if (!chromeMu) return T.h("p.hint.ai-not", "Kısa yapay zekâ işlerini kotasız yapmak için siteyi güncel Google Chrome ile açmanı öneririz. Bu tarayıcıda site çalışır, yapay zekâ sitenin ortak hakkını kullanır. ", kapat);
-    return T.h("p.hint.ai-not", "Bu bilgisayar Chrome'un kendi yapay zekâsını çalıştıramıyor (donanım yetmiyor ya da Chrome eski). Yapay zekâ sitenin ortak hakkıyla çalışmaya devam eder. ", kapat);
+    return T.h("p.hint.ai-not", "Bu bilgisayar Chrome'un kendi yapay zekâsını çalıştıramıyor (donanım yetmiyor, Chrome eski ya da model Türkçeyi henüz desteklemiyor). Yapay zekâ sitenin ortak hakkıyla çalışmaya devam eder. ", kapat);
   }
   async function yerelSor(prompt) {
     const s = await self.LanguageModel.create(Object.assign({ initialPrompts: [{ role: "system", content: "Türkiye'deki ilkokul öğretmenlerine yardım ediyorsun. Türkiye Türkçesiyle, TDK yazım kurallarına uygun yaz." }] }, YEREL_OPT));
@@ -14995,7 +14995,7 @@ T.KELIME_BANKASI = {"ü":{"hece":["ül","lü","ün","nü","üm","mü","üt","ük
   const PICS = [["at", "🐴"], ["ana", "👩"], ["nane", "🌿"], ["el", "✋"], ["elma", "🍎"], ["etek", "👗"], ["ekmek", "🍞"], ["inek", "🐮"], ["ilaç", "💊"], ["limon", "🍋"], ["lale", "🌷"], ["ok", "🏹"], ["okul", "🏫"], ["kalem", "✏️"], ["kek", "🍰"], ["kedi", "🐱"], ["kitap", "📘"], ["kule", "🗼"], ["kutu", "📦"], ["uçak", "✈️"], ["roket", "🚀"], ["robot", "🤖"], ["ırmak", "🏞️"], ["ışık", "💡"], ["mum", "🕯️"], ["muz", "🍌"], ["mantar", "🍄"], ["üzüm", "🍇"], ["simit", "🥨"], ["saat", "⌚"], ["ördek", "🦆"], ["yumurta", "🥚"], ["yıldız", "⭐"], ["deniz", "🌊"], ["davul", "🥁"], ["zil", "🔔"], ["zürafa", "🦒"], ["çanta", "🎒"], ["çiçek", "🌸"], ["balık", "🐟"], ["bulut", "☁️"], ["gemi", "🚢"], ["güneş", "☀️"], ["şeker", "🍬"], ["şapka", "👒"], ["ceviz", "🌰"], ["pasta", "🎂"], ["peynir", "🧀"], ["havuç", "🥕"], ["horoz", "🐓"], ["dağ", "⛰️"], ["ağaç", "🌳"], ["vazo", "🏺"], ["fil", "🐘"], ["fare", "🐭"], ["tavuk", "🐔"], ["top", "⚽"], ["tren", "🚂"], ["karpuz", "🍉"], ["kiraz", "🍒"], ["anahtar", "🔑"], ["arı", "🐝"], ["ayı", "🐻"], ["aslan", "🦁"], ["araba", "🚗"], ["tilki", "🦊"], ["nine", "👵"], ["anne", "👩"], ["et", "🥩"], ["kale", "🏰"], ["kum", "⛱️"], ["mama", "🥣"], ["kurt", "🐺"], ["kemik", "🦴"], ["tekne", "⛵"], ["kumru", "🕊️"], ["kukla", "🧸"], ["süt", "🥛"], ["sabun", "🧼"], ["yaprak", "🍃"], ["yol", "🛣️"], ["yılan", "🐍"], ["dede", "👴"], ["zar", "🎲"], ["zeytin", "🫒"], ["çay", "🍵"], ["bebek", "👶"], ["bal", "🍯"], ["göz", "👁️"], ["gül", "🌹"], ["cam", "🪟"], ["ceket", "🧥"], ["pul", "📮"], ["fener", "🏮"], ["jeton", "🪙"], ["armut", "🍐"], ["vapur", "⛴️"]];
   T.ilkOkuma = { ORDER, VOW, WORDS, SENTENCES, NAMES, PICS, learned: () => learned(), setLearned: (a) => setLearned(a), okWord: (w, L) => okWord(w, L) };
   /* Aynı resme çocuk başka ad verebilir; ses avında adlar sesi farklı içeriyorsa resim o tur için sorulmaz. */
-  const BASKA_AD = { tekne: ["yelkenli", "gemi"], ana: ["anne", "kadın", "abla"], anne: ["ana", "kadın", "abla"], kum: ["şemsiye", "plaj"], mama: ["kâse", "çorba"], ırmak: ["nehir", "dere"], kukla: ["ayıcık", "oyuncak"], kumru: ["güvercin"], pul: ["posta"], cam: ["pencere"], vazo: ["testi"], nine: ["nene", "babaanne", "anneanne"], kule: ["Eyfel"], deniz: ["dalga"], ilaç: ["hap"], kitap: ["defter"], kek: ["pasta"], yol: ["otoyol"], et: ["biftek"], kale: ["şato", "saray"], fener: ["lamba"], saat: ["kol saati"], kemik: ["köpek kemiği"], top: ["futbol topu"] };
+  const BASKA_AD = { etek: ["elbise"], tekne: ["yelkenli", "gemi"], ana: ["anne", "kadın", "abla"], anne: ["ana", "kadın", "abla"], kum: ["şemsiye", "plaj"], mama: ["kâse", "çorba"], ırmak: ["nehir", "dere"], kukla: ["ayıcık", "oyuncak"], kumru: ["güvercin"], pul: ["posta"], cam: ["pencere"], vazo: ["testi"], nine: ["nene", "babaanne", "anneanne"], kule: ["Eyfel"], deniz: ["dalga"], ilaç: ["hap"], kitap: ["defter"], kek: ["pasta"], yol: ["otoyol"], et: ["biftek"], kale: ["şato", "saray"], fener: ["lamba"], saat: ["kol saati"], kemik: ["köpek kemiği"], top: ["futbol topu"] };
   const emojiOf = (w) => (PICS.find((p) => p[0] === T.trLower(w)) || [])[1];
 
   /* ---------- Bölüm ---------- */

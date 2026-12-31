@@ -1,4 +1,4 @@
-window.SURUM="0a8c3cd8ef";
+window.SURUM="2f92afe25e";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -472,6 +472,35 @@ T.kisaAd = function (ad, liste) {
   const ilkler = (liste || []).filter((x) => x && x !== ad).map((x) => String(x).trim().split(/\s+/)[0]);
   return p.some((w) => ilkler.includes(w)) ? p.join(" ") : p[0];
 };
+
+/* Taban blokları (düz çizim): her basamak ayrı renk, yüzlükler beşli sıralarda ve aralarında boşluk,
+   onluklar ayrı ayrı ve beşte bir ek boşluk, birlikler onluk çerçevede. Tahtadan bakınca saymadan görülsün diye. */
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#E8544E", "#9C1E1A"] };
+  T.tabanBloklari = function (n, op = {}) {
+    const H = Math.floor(n / 100), O = Math.floor((n % 100) / 10), B = n % 10, U = 12, P = U * 10;
+    const pAra = 26, cAra = 10, bes = 16, grupAra = 34, hucre = 18;
+    const sut = Math.min(H, 5), sat = Math.ceil(H / 5);
+    const pW = H ? sut * P + (sut - 1) * pAra : 0, oW = O ? O * U + (O - 1) * cAra + (O > 5 ? bes : 0) : 0, bW = B ? 5 * hucre : 0;
+    const W = pW + oW + bW + ((pW && (oW || bW)) ? grupAra : 0) + ((oW && bW) ? grupAra : 0), Hh = Math.max(sat * P + Math.max(0, sat - 1) * pAra, O ? P : 0, B ? 2 * hucre : 0);
+    const pad = 6, s = el("svg", { viewBox: `${-pad} ${-pad} ${Math.max(W, 60) + 2 * pad} ${Hh + 2 * pad}`, role: "img", "aria-label": (H ? H + " yüzlük, " : "") + O + " onluk, " + B + " birlik" });
+    if (op.stil) s.setAttribute("style", op.stil);
+    const izgara = (x, y, gw, gh, koyu) => { for (let k = 1; k < gw; k++) s.append(el("line", { x1: x + k * U, y1: y, x2: x + k * U, y2: y + gh * U, stroke: koyu, "stroke-width": k === 5 ? 1.6 : 0.6, opacity: k === 5 ? 0.9 : 0.45 }));
+      for (let k = 1; k < gh; k++) s.append(el("line", { x1: x, y1: y + k * U, x2: x + gw * U, y2: y + k * U, stroke: koyu, "stroke-width": k === 5 ? 1.6 : 0.6, opacity: k === 5 ? 0.9 : 0.45 })); };
+    let x = 0;
+    for (let i = 0; i < H; i++) { const px = (i % 5) * (P + pAra), py = Math.floor(i / 5) * (P + pAra); s.append(el("rect", { x: px, y: py, width: P, height: P, rx: 3, fill: RENK.y[0], stroke: RENK.y[1], "stroke-width": 2.5 })); izgara(px, py, 10, 10, RENK.y[1]); }
+    if (H) x = pW + ((oW || bW) ? grupAra : 0);
+    for (let i = 0; i < O; i++) { const cx = x + i * (U + cAra) + (i >= 5 ? bes : 0); s.append(el("rect", { x: cx, y: 0, width: U, height: P, rx: 2, fill: RENK.o[0], stroke: RENK.o[1], "stroke-width": 2 })); izgara(cx, 0, 1, 10, RENK.o[1]); }
+    if (O) x += oW + (bW ? grupAra : 0);
+    if (B) { const fy = P - 2 * hucre; s.append(el("rect", { x, y: fy, width: 5 * hucre, height: 2 * hucre, rx: 3, fill: "none", stroke: "#9AA6B8", "stroke-width": 1.2 }));
+      s.append(el("line", { x1: x, y1: fy + hucre, x2: x + 5 * hucre, y2: fy + hucre, stroke: "#9AA6B8", "stroke-width": 1 }));
+      for (let k = 1; k < 5; k++) s.append(el("line", { x1: x + k * hucre, y1: fy, x2: x + k * hucre, y2: fy + 2 * hucre, stroke: "#9AA6B8", "stroke-width": 1 }));
+      for (let i = 0; i < B; i++) s.append(el("rect", { x: x + (i % 5) * hucre + (hucre - U) / 2, y: fy + Math.floor(i / 5) * hucre + (hucre - U) / 2, width: U, height: U, rx: 2, fill: RENK.b[0], stroke: RENK.b[1], "stroke-width": 1.8 })); }
+    return s;
+  };
+})();
 
 /* ---- calendar.js ---- */
 /* MEB 2026-2027 çalışma takvimi.
@@ -4220,15 +4249,7 @@ T.yuzen = TahtaYap("ana");
       let n = Math.max(1, T.cal.dayNumber());
       const out = h("div");
       host.append(out);
-      function blocks(n) {
-        const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10;
-        const s = S("svg", { viewBox: `0 0 ${Math.max(300, H * 118 + Tn * 18 + Math.ceil(O / 5) * 18 + 40)} 120`, style: "width:100%;max-height:150px" });
-        let x = 4;
-        for (let i = 0; i < H; i++) { s.append(S("rect", { x, y: 4, width: 110, height: 110, fill: T.m3d("#5DADE8"), stroke: "#1B5D93", "stroke-width": 1.5 })); for (let k = 1; k < 10; k++) { s.append(S("line", { x1: x + k * 11, y1: 4, x2: x + k * 11, y2: 114, stroke: "#164e7a", "stroke-width": 0.6 })); s.append(S("line", { x1: x, y1: 4 + k * 11, x2: x + 110, y2: 4 + k * 11, stroke: "#164e7a", "stroke-width": 0.6 })); } x += 118; }
-        for (let i = 0; i < Tn; i++) { s.append(S("rect", { x, y: 4, width: 11, height: 110, fill: T.m3d("#5DADE8"), stroke: "#1B5D93", "stroke-width": 1.5 })); for (let k = 1; k < 10; k++) s.append(S("line", { x1: x, y1: 4 + k * 11, x2: x + 11, y2: 4 + k * 11, stroke: "#164e7a", "stroke-width": 0.6 })); x += 18; }
-        for (let i = 0; i < O; i++) s.append(S("rect", { x: x + Math.floor(i / 5) * 18, y: 103 - (i % 5) * 16, width: 11, height: 11, fill: T.m3d("#5DADE8"), stroke: "#1B5D93", "stroke-width": 1.5 }));
-        return s;
-      }
+      const blocks = (n) => T.tabanBloklari(n, { stil: "width:100%;max-height:230px" });
       function tally(n) {
         const s = h("div.tally");
         const k = Math.min(n, 200);
@@ -5685,16 +5706,7 @@ T.yuzen = TahtaYap("ana");
     pts.forEach(([x, y]) => s.append(S("circle", { cx: x, cy: y, r: 24, fill: "#2a2a2a" })));
     return s;
   }
-  function blocks(n) {
-    const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10, U = 14;
-    const w = H * (U * 10 + 14) + Tn * (U + 8) + Math.ceil(O / 5) * (U + 6) + 40;
-    const s = box(`0 0 ${Math.max(w, 300)} ${U * 10 + 20}`); let x = 10;
-    const cube = (cx, cy) => S("rect", { x: cx, y: cy, width: U, height: U, fill: "#8fd0f5", stroke: "#164e7a", "stroke-width": 1.5 });
-    for (let i = 0; i < H; i++) { for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) s.append(cube(x + a * U, 10 + b * U)); x += U * 10 + 14; }
-    for (let i = 0; i < Tn; i++) { for (let b = 0; b < 10; b++) s.append(cube(x, 10 + b * U)); x += U + 8; }
-    for (let i = 0; i < O; i++) s.append(cube(x + Math.floor(i / 5) * (U + 6), 10 + U * 9 - (i % 5) * (U + 4)));
-    return s;
-  }
+  const blocks = (n) => T.tabanBloklari(n, { stil: "width:100%;height:100%;max-height:var(--stage-h)" });
   function bond(whole, a, b) {
     const s = box("0 0 500 340");
     const c = (x, y, v, col) => S("g", {}, S("circle", { cx: x, cy: y, r: 62, fill: v === "?" ? "#fff" : col, stroke: "#2a2a2a", "stroke-width": 5, "stroke-dasharray": v === "?" ? "10 8" : "none" }), txt(x, y + 2, v, 52));
@@ -7717,8 +7729,8 @@ T.yuzen = TahtaYap("ana");
       m.userData.dus = 2 + Math.random(); m.userData.y0 = y; m.position.y += m.userData.dus; };
     const Y = Math.floor(n / 100), O = Math.floor((n % 100) / 10), B = n % 10; let x = x0;
     for (let i = 0; i < Y; i++) { kup(x + 5 * U, U / 2, 0, 10, 1, 10); x += 10 * U + 0.4; }
-    for (let i = 0; i < O; i++) { kup(x + U / 2, U / 2, 0, 1, 1, 10); x += U + 0.22; }
-    x += 0.3; for (let i = 0; i < B; i++) kup(x + Math.floor(i / 5) * (U + 0.18), U / 2, -1.2 + (i % 5) * (U + 0.18), 1, 1, 1);
+    for (let i = 0; i < O; i++) { if (i === 5) x += 0.3; kup(x + U / 2, U / 2, 0, 1, 1, 10); x += U + 0.26; }
+    x += 0.4; for (let i = 0; i < B; i++) kup(x + Math.floor(i / 5) * (U + 0.18), U / 2, -1.2 + (i % 5) * (U + 0.18), 1, 1, 1);
   };
   PARCA.saat = (c, grup) => { const { THREE } = c, g = new THREE.Group();
     const cerceve = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.28, 24, 96), new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.45, map: c.tahta() })); g.add(cerceve);
@@ -7770,7 +7782,7 @@ T.yuzen = TahtaYap("ana");
     tur(L, c) { const n = R(L === 0 ? 11 : 20, [50, 99, 999][L]), ters = Number(String(n).split("").reverse().join(""));
       const o = new Set([n, n + 10 > 999 ? n - 20 : n + 10, Math.max(1, n - 1), ters === n ? n + 1 : ters]); let k = 0; while (o.size < 4 && k++ < 30) o.add(n + R(-12, 12));
       return { soru: "Bloklar hangi sayıyı gösteriyor?", cevap: n, secenekler: T.shuffle([...o]).slice(0, 4), aciklama: (n >= 100 ? Math.floor(n / 100) + " yüzlük, " : "") + Math.floor((n % 100) / 10) + " onluk, " + (n % 10) + " birlik.",
-        goster(c, grup) { const gen = Math.floor(n / 100) * 3.8 + Math.floor((n % 100) / 10) * 0.56 + 1.5; PARCA.blok(c, grup, n, -gen / 2); }, adim(c, grup, dt) { PARCA.dusur(grup, dt); } }; } });
+        goster(c, grup) { const on = Math.floor((n % 100) / 10), gen = Math.floor(n / 100) * 3.8 + on * 0.6 + (on > 5 ? 0.3 : 0) + 1.6; PARCA.blok(c, grup, n, -gen / 2); }, adim(c, grup, dt) { PARCA.dusur(grup, dt); } }; } });
 
   /* ---------- Saat treni ---------- */
   T.oyun3B("saat-treni", { ortam: "masa", seviyeler: ["Tam ve yarım", "Çeyrekler", "5 dakika"], kamera: { poz: [0, 3.6, 12], bak: [0, 2.8, 0], fov: 40 },
@@ -10875,22 +10887,20 @@ T.widgets.stopwatch.group = "Gizli";
         /* yerleşim alanı: yatay ekranda potanın sağı, dikey ekranda potanın üstü */
         const Z = -1.1, g = gorus(Z), w = c.r.domElement.clientWidth, hh = c.r.domElement.clientHeight, dikey = w / Math.max(1, hh) < 1.15;
         const alan = dikey ? { x0: g.sol + 0.35, x1: g.sag - 0.35, y0: RIM.y + 1.75, y1: g.ust - 1.25 } : { x0: RIM.x + 1.85, x1: g.sag - 0.45, y0: 1.0, y1: g.ust - 1.25 };
-        /* plakalar ızgara, yanına çubuklar ve beşerli küpler; en büyük ölçeği veren sütun sayısı seçilir */
-        const B = 10 * u, ara = 0.06, onW = on ? on * (u + 0.12) - 0.12 : 0, birW = bir ? Math.ceil(bir / 5) * (u + 0.08) - 0.08 : 0;
-        let en = null;
-        for (let sut = 1; sut <= Math.max(1, yuz); sut++) {
-          const sat = yuz ? Math.ceil(yuz / sut) : 0, pW = yuz ? sut * B + (sut - 1) * ara : 0, pH = sat * B + Math.max(0, sat - 1) * ara;
-          const W = pW + (pW && onW ? 0.4 : 0) + onW + ((pW || onW) && birW ? 0.35 : 0) + birW, H = Math.max(pH, on ? B : 0, bir ? Math.min(5, bir) * (u + 0.08) : 0);
-          const olc = Math.min((alan.x1 - alan.x0 - 0.5) / Math.max(W, 0.3), (alan.y1 - alan.y0 - 0.5) / Math.max(H, 0.3), 2.2);
-          if (!en || olc > en.olc) en = { sut, sat, pW, pH, W, H, olc };
-        }
-        const { sut, pW, W, H, olc } = en, parca = [];
+        /* Göz yormasın: plakalar arasında belirgin boşluk, beşerli sıralar; çubuklar ayrı ayrı ve beşte bir ek boşluk;
+           birlikler onluk çerçeve gibi iki sıra beşli. Böylece çocuk saymadan da beşi, onu görebilir. */
+        const B = 10 * u, ara = 0.45, cAra = 0.2, bes = 0.35, kAra = 0.1;
+        const onW = on ? on * u + (on - 1) * cAra + (on > 5 ? bes : 0) : 0, birW = bir ? Math.min(5, bir) * u + (Math.min(5, bir) - 1) * kAra : 0;
+        const sut = Math.min(yuz, 5), sat = yuz ? Math.ceil(yuz / 5) : 0, pW = yuz ? sut * B + (sut - 1) * ara : 0, pH = sat * B + Math.max(0, sat - 1) * ara;
+        const W = pW + (pW && onW ? 0.7 : 0) + onW + ((pW || onW) && birW ? 0.6 : 0) + birW, H = Math.max(pH, on ? B : 0, bir ? 2 * u + kAra : 0);
+        const olc = Math.min((alan.x1 - alan.x0 - 0.5) / Math.max(W, 0.3), (alan.y1 - alan.y0 - 0.5) / Math.max(H, 0.3), 2.2);
+        const parca = [];
         let x = 0;
-        for (let i = 0; i < yuz; i++) { const sx = i % sut, sy = Math.floor(i / sut); const m = plaka(); m.position.set(sx * (B + ara) + B / 2, H - B / 2 - sy * (B + ara), 0); parca.push(m); }
-        if (yuz) x = pW + (onW ? 0.4 : 0);
-        for (let i = 0; i < on; i++) { const m = cubuk(); m.position.set(x + u / 2 + i * (u + 0.12), B / 2, 0); parca.push(m); }
-        if (on) x += onW + (birW ? 0.35 : 0); else if (yuz && birW) x += 0.35;
-        for (let i = 0; i < bir; i++) { const sx = Math.floor(i / 5), sy = i % 5; const m = kup(); m.position.set(x + u / 2 + sx * (u + 0.08), u / 2 + sy * (u + 0.08), 0); parca.push(m); }
+        for (let i = 0; i < yuz; i++) { const sx = i % 5, sy = Math.floor(i / 5); const m = plaka(); m.position.set(sx * (B + ara) + B / 2, H - B / 2 - sy * (B + ara), 0); parca.push(m); }
+        if (yuz) x = pW + (onW ? 0.7 : 0);
+        for (let i = 0; i < on; i++) { const m = cubuk(); m.position.set(x + u / 2 + i * (u + cAra) + (i >= 5 ? bes : 0), H - B / 2, 0); parca.push(m); }
+        if (on) x += onW + (birW ? 0.6 : 0); else if (yuz && birW) x += 0.6;
+        for (let i = 0; i < bir; i++) { const sx = i % 5, sy = Math.floor(i / 5); const m = kup(); m.position.set(x + u / 2 + sx * (u + kAra), H - B + u / 2 + (1 - sy) * (u + kAra) - (bir <= 5 ? u + kAra : 0), 0); parca.push(m); }
         parca.forEach((m) => { m.castShadow = true; m.receiveShadow = true; bloklar.add(m); });
         const cx = (alan.x0 + alan.x1) / 2, cy = (alan.y0 + alan.y1) / 2;
         bloklar.scale.setScalar(olc); bloklar.position.set(cx - (W * olc) / 2, cy - (H * olc) / 2, Z + 0.2);
@@ -11666,8 +11676,9 @@ T.widgets.stopwatch.group = "Gizli";
       const kup = (g, x, yy, z, m) => { const k = new THREE.Mesh(geo, m); k.position.set(x, yy, z); g.add(k); const e = new THREE.LineSegments(kenar, cz); e.position.copy(k.position); g.add(e); };
       const g = new THREE.Group(); c.sahne.add(g); let x = 0;
       for (let i = 0; i < y; i++) { for (let r = 0; r < 10; r++) for (let q = 0; q < 10; q++) kup(g, x + r * u, u / 2 + q * u, 0, mY); x += 10 * u + 0.35; }
-      for (let i = 0; i < o; i++) { for (let q = 0; q < 10; q++) kup(g, x, u / 2 + q * u, 0, mO); x += u + 0.18; }
-      x += 0.2; for (let i = 0; i < b; i++) kup(g, x + (i % 2) * (u + 0.1), u / 2 + Math.floor(i / 2) * (u + 0.04), 0, mB);
+      for (let i = 0; i < o; i++) { if (i === 5) x += 0.3; for (let q = 0; q < 10; q++) kup(g, x, u / 2 + q * u, 0, mO); x += u + 0.26; }
+      /* birlikler onluk çerçeve gibi: üstte beş, altta beş */
+      x += 0.3; for (let i = 0; i < b; i++) kup(g, x + (i % 5) * (u + 0.1), u / 2 + (b > 5 && i < 5 ? u + 0.1 : 0), 0, mB);
       const kt = new THREE.Box3().setFromObject(g), mrk = kt.getCenter(new THREE.Vector3()); g.position.set(-mrk.x, 0, 0);
       const gen = kt.max.x - kt.min.x, yuk = kt.max.y; const uz = Math.max(9.2, gen * 1.55, yuk * 2.6); c.kamera.position.set(0.6, yuk * 0.55 + 0.4, uz); c.kamera.lookAt(0, yuk * 0.5, 0);
     });

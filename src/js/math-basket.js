@@ -136,22 +136,20 @@
         /* yerleşim alanı: yatay ekranda potanın sağı, dikey ekranda potanın üstü */
         const Z = -1.1, g = gorus(Z), w = c.r.domElement.clientWidth, hh = c.r.domElement.clientHeight, dikey = w / Math.max(1, hh) < 1.15;
         const alan = dikey ? { x0: g.sol + 0.35, x1: g.sag - 0.35, y0: RIM.y + 1.75, y1: g.ust - 1.25 } : { x0: RIM.x + 1.85, x1: g.sag - 0.45, y0: 1.0, y1: g.ust - 1.25 };
-        /* plakalar ızgara, yanına çubuklar ve beşerli küpler; en büyük ölçeği veren sütun sayısı seçilir */
-        const B = 10 * u, ara = 0.06, onW = on ? on * (u + 0.12) - 0.12 : 0, birW = bir ? Math.ceil(bir / 5) * (u + 0.08) - 0.08 : 0;
-        let en = null;
-        for (let sut = 1; sut <= Math.max(1, yuz); sut++) {
-          const sat = yuz ? Math.ceil(yuz / sut) : 0, pW = yuz ? sut * B + (sut - 1) * ara : 0, pH = sat * B + Math.max(0, sat - 1) * ara;
-          const W = pW + (pW && onW ? 0.4 : 0) + onW + ((pW || onW) && birW ? 0.35 : 0) + birW, H = Math.max(pH, on ? B : 0, bir ? Math.min(5, bir) * (u + 0.08) : 0);
-          const olc = Math.min((alan.x1 - alan.x0 - 0.5) / Math.max(W, 0.3), (alan.y1 - alan.y0 - 0.5) / Math.max(H, 0.3), 2.2);
-          if (!en || olc > en.olc) en = { sut, sat, pW, pH, W, H, olc };
-        }
-        const { sut, pW, W, H, olc } = en, parca = [];
+        /* Göz yormasın: plakalar arasında belirgin boşluk, beşerli sıralar; çubuklar ayrı ayrı ve beşte bir ek boşluk;
+           birlikler onluk çerçeve gibi iki sıra beşli. Böylece çocuk saymadan da beşi, onu görebilir. */
+        const B = 10 * u, ara = 0.45, cAra = 0.2, bes = 0.35, kAra = 0.1;
+        const onW = on ? on * u + (on - 1) * cAra + (on > 5 ? bes : 0) : 0, birW = bir ? Math.min(5, bir) * u + (Math.min(5, bir) - 1) * kAra : 0;
+        const sut = Math.min(yuz, 5), sat = yuz ? Math.ceil(yuz / 5) : 0, pW = yuz ? sut * B + (sut - 1) * ara : 0, pH = sat * B + Math.max(0, sat - 1) * ara;
+        const W = pW + (pW && onW ? 0.7 : 0) + onW + ((pW || onW) && birW ? 0.6 : 0) + birW, H = Math.max(pH, on ? B : 0, bir ? 2 * u + kAra : 0);
+        const olc = Math.min((alan.x1 - alan.x0 - 0.5) / Math.max(W, 0.3), (alan.y1 - alan.y0 - 0.5) / Math.max(H, 0.3), 2.2);
+        const parca = [];
         let x = 0;
-        for (let i = 0; i < yuz; i++) { const sx = i % sut, sy = Math.floor(i / sut); const m = plaka(); m.position.set(sx * (B + ara) + B / 2, H - B / 2 - sy * (B + ara), 0); parca.push(m); }
-        if (yuz) x = pW + (onW ? 0.4 : 0);
-        for (let i = 0; i < on; i++) { const m = cubuk(); m.position.set(x + u / 2 + i * (u + 0.12), B / 2, 0); parca.push(m); }
-        if (on) x += onW + (birW ? 0.35 : 0); else if (yuz && birW) x += 0.35;
-        for (let i = 0; i < bir; i++) { const sx = Math.floor(i / 5), sy = i % 5; const m = kup(); m.position.set(x + u / 2 + sx * (u + 0.08), u / 2 + sy * (u + 0.08), 0); parca.push(m); }
+        for (let i = 0; i < yuz; i++) { const sx = i % 5, sy = Math.floor(i / 5); const m = plaka(); m.position.set(sx * (B + ara) + B / 2, H - B / 2 - sy * (B + ara), 0); parca.push(m); }
+        if (yuz) x = pW + (onW ? 0.7 : 0);
+        for (let i = 0; i < on; i++) { const m = cubuk(); m.position.set(x + u / 2 + i * (u + cAra) + (i >= 5 ? bes : 0), H - B / 2, 0); parca.push(m); }
+        if (on) x += onW + (birW ? 0.6 : 0); else if (yuz && birW) x += 0.6;
+        for (let i = 0; i < bir; i++) { const sx = i % 5, sy = Math.floor(i / 5); const m = kup(); m.position.set(x + u / 2 + sx * (u + kAra), H - B + u / 2 + (1 - sy) * (u + kAra) - (bir <= 5 ? u + kAra : 0), 0); parca.push(m); }
         parca.forEach((m) => { m.castShadow = true; m.receiveShadow = true; bloklar.add(m); });
         const cx = (alan.x0 + alan.x1) / 2, cy = (alan.y0 + alan.y1) / 2;
         bloklar.scale.setScalar(olc); bloklar.position.set(cx - (W * olc) / 2, cy - (H * olc) / 2, Z + 0.2);

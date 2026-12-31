@@ -470,3 +470,32 @@ T.kisaAd = function (ad, liste) {
   const ilkler = (liste || []).filter((x) => x && x !== ad).map((x) => String(x).trim().split(/\s+/)[0]);
   return p.some((w) => ilkler.includes(w)) ? p.join(" ") : p[0];
 };
+
+/* Taban blokları (düz çizim): her basamak ayrı renk, yüzlükler beşli sıralarda ve aralarında boşluk,
+   onluklar ayrı ayrı ve beşte bir ek boşluk, birlikler onluk çerçevede. Tahtadan bakınca saymadan görülsün diye. */
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#E8544E", "#9C1E1A"] };
+  T.tabanBloklari = function (n, op = {}) {
+    const H = Math.floor(n / 100), O = Math.floor((n % 100) / 10), B = n % 10, U = 12, P = U * 10;
+    const pAra = 26, cAra = 10, bes = 16, grupAra = 34, hucre = 18;
+    const sut = Math.min(H, 5), sat = Math.ceil(H / 5);
+    const pW = H ? sut * P + (sut - 1) * pAra : 0, oW = O ? O * U + (O - 1) * cAra + (O > 5 ? bes : 0) : 0, bW = B ? 5 * hucre : 0;
+    const W = pW + oW + bW + ((pW && (oW || bW)) ? grupAra : 0) + ((oW && bW) ? grupAra : 0), Hh = Math.max(sat * P + Math.max(0, sat - 1) * pAra, O ? P : 0, B ? 2 * hucre : 0);
+    const pad = 6, s = el("svg", { viewBox: `${-pad} ${-pad} ${Math.max(W, 60) + 2 * pad} ${Hh + 2 * pad}`, role: "img", "aria-label": (H ? H + " yüzlük, " : "") + O + " onluk, " + B + " birlik" });
+    if (op.stil) s.setAttribute("style", op.stil);
+    const izgara = (x, y, gw, gh, koyu) => { for (let k = 1; k < gw; k++) s.append(el("line", { x1: x + k * U, y1: y, x2: x + k * U, y2: y + gh * U, stroke: koyu, "stroke-width": k === 5 ? 1.6 : 0.6, opacity: k === 5 ? 0.9 : 0.45 }));
+      for (let k = 1; k < gh; k++) s.append(el("line", { x1: x, y1: y + k * U, x2: x + gw * U, y2: y + k * U, stroke: koyu, "stroke-width": k === 5 ? 1.6 : 0.6, opacity: k === 5 ? 0.9 : 0.45 })); };
+    let x = 0;
+    for (let i = 0; i < H; i++) { const px = (i % 5) * (P + pAra), py = Math.floor(i / 5) * (P + pAra); s.append(el("rect", { x: px, y: py, width: P, height: P, rx: 3, fill: RENK.y[0], stroke: RENK.y[1], "stroke-width": 2.5 })); izgara(px, py, 10, 10, RENK.y[1]); }
+    if (H) x = pW + ((oW || bW) ? grupAra : 0);
+    for (let i = 0; i < O; i++) { const cx = x + i * (U + cAra) + (i >= 5 ? bes : 0); s.append(el("rect", { x: cx, y: 0, width: U, height: P, rx: 2, fill: RENK.o[0], stroke: RENK.o[1], "stroke-width": 2 })); izgara(cx, 0, 1, 10, RENK.o[1]); }
+    if (O) x += oW + (bW ? grupAra : 0);
+    if (B) { const fy = P - 2 * hucre; s.append(el("rect", { x, y: fy, width: 5 * hucre, height: 2 * hucre, rx: 3, fill: "none", stroke: "#9AA6B8", "stroke-width": 1.2 }));
+      s.append(el("line", { x1: x, y1: fy + hucre, x2: x + 5 * hucre, y2: fy + hucre, stroke: "#9AA6B8", "stroke-width": 1 }));
+      for (let k = 1; k < 5; k++) s.append(el("line", { x1: x + k * hucre, y1: fy, x2: x + k * hucre, y2: fy + 2 * hucre, stroke: "#9AA6B8", "stroke-width": 1 }));
+      for (let i = 0; i < B; i++) s.append(el("rect", { x: x + (i % 5) * hucre + (hucre - U) / 2, y: fy + Math.floor(i / 5) * hucre + (hucre - U) / 2, width: U, height: U, rx: 2, fill: RENK.b[0], stroke: RENK.b[1], "stroke-width": 1.8 })); }
+    return s;
+  };
+})();

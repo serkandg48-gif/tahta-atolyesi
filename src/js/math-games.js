@@ -33,16 +33,7 @@
     pts.forEach(([x, y]) => s.append(S("circle", { cx: x, cy: y, r: 24, fill: "#2a2a2a" })));
     return s;
   }
-  function blocks(n) {
-    const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10, U = 14;
-    const w = H * (U * 10 + 14) + Tn * (U + 8) + Math.ceil(O / 5) * (U + 6) + 40;
-    const s = box(`0 0 ${Math.max(w, 300)} ${U * 10 + 20}`); let x = 10;
-    const cube = (cx, cy) => S("rect", { x: cx, y: cy, width: U, height: U, fill: "#8fd0f5", stroke: "#164e7a", "stroke-width": 1.5 });
-    for (let i = 0; i < H; i++) { for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) s.append(cube(x + a * U, 10 + b * U)); x += U * 10 + 14; }
-    for (let i = 0; i < Tn; i++) { for (let b = 0; b < 10; b++) s.append(cube(x, 10 + b * U)); x += U + 8; }
-    for (let i = 0; i < O; i++) s.append(cube(x + Math.floor(i / 5) * (U + 6), 10 + U * 9 - (i % 5) * (U + 4)));
-    return s;
-  }
+  const blocks = (n) => T.tabanBloklari(n, { stil: "width:100%;height:100%;max-height:var(--stage-h)" });
   function bond(whole, a, b) {
     const s = box("0 0 500 340");
     const c = (x, y, v, col) => S("g", {}, S("circle", { cx: x, cy: y, r: 62, fill: v === "?" ? "#fff" : col, stroke: "#2a2a2a", "stroke-width": 5, "stroke-dasharray": v === "?" ? "10 8" : "none" }), txt(x, y + 2, v, 52));

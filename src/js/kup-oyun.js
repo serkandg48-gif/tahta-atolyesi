@@ -134,8 +134,9 @@
       const kup = (g, x, yy, z, m) => { const k = new THREE.Mesh(geo, m); k.position.set(x, yy, z); g.add(k); const e = new THREE.LineSegments(kenar, cz); e.position.copy(k.position); g.add(e); };
       const g = new THREE.Group(); c.sahne.add(g); let x = 0;
       for (let i = 0; i < y; i++) { for (let r = 0; r < 10; r++) for (let q = 0; q < 10; q++) kup(g, x + r * u, u / 2 + q * u, 0, mY); x += 10 * u + 0.35; }
-      for (let i = 0; i < o; i++) { for (let q = 0; q < 10; q++) kup(g, x, u / 2 + q * u, 0, mO); x += u + 0.18; }
-      x += 0.2; for (let i = 0; i < b; i++) kup(g, x + (i % 2) * (u + 0.1), u / 2 + Math.floor(i / 2) * (u + 0.04), 0, mB);
+      for (let i = 0; i < o; i++) { if (i === 5) x += 0.3; for (let q = 0; q < 10; q++) kup(g, x, u / 2 + q * u, 0, mO); x += u + 0.26; }
+      /* birlikler onluk çerçeve gibi: üstte beş, altta beş */
+      x += 0.3; for (let i = 0; i < b; i++) kup(g, x + (i % 5) * (u + 0.1), u / 2 + (b > 5 && i < 5 ? u + 0.1 : 0), 0, mB);
       const kt = new THREE.Box3().setFromObject(g), mrk = kt.getCenter(new THREE.Vector3()); g.position.set(-mrk.x, 0, 0);
       const gen = kt.max.x - kt.min.x, yuk = kt.max.y; const uz = Math.max(9.2, gen * 1.55, yuk * 2.6); c.kamera.position.set(0.6, yuk * 0.55 + 0.4, uz); c.kamera.lookAt(0, yuk * 0.5, 0);
     });

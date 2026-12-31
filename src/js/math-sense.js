@@ -165,15 +165,7 @@
       let n = Math.max(1, T.cal.dayNumber());
       const out = h("div");
       host.append(out);
-      function blocks(n) {
-        const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10;
-        const s = S("svg", { viewBox: `0 0 ${Math.max(300, H * 118 + Tn * 18 + Math.ceil(O / 5) * 18 + 40)} 120`, style: "width:100%;max-height:150px" });
-        let x = 4;
-        for (let i = 0; i < H; i++) { s.append(S("rect", { x, y: 4, width: 110, height: 110, fill: T.m3d("#5DADE8"), stroke: "#1B5D93", "stroke-width": 1.5 })); for (let k = 1; k < 10; k++) { s.append(S("line", { x1: x + k * 11, y1: 4, x2: x + k * 11, y2: 114, stroke: "#164e7a", "stroke-width": 0.6 })); s.append(S("line", { x1: x, y1: 4 + k * 11, x2: x + 110, y2: 4 + k * 11, stroke: "#164e7a", "stroke-width": 0.6 })); } x += 118; }
-        for (let i = 0; i < Tn; i++) { s.append(S("rect", { x, y: 4, width: 11, height: 110, fill: T.m3d("#5DADE8"), stroke: "#1B5D93", "stroke-width": 1.5 })); for (let k = 1; k < 10; k++) s.append(S("line", { x1: x, y1: 4 + k * 11, x2: x + 11, y2: 4 + k * 11, stroke: "#164e7a", "stroke-width": 0.6 })); x += 18; }
-        for (let i = 0; i < O; i++) s.append(S("rect", { x: x + Math.floor(i / 5) * 18, y: 103 - (i % 5) * 16, width: 11, height: 11, fill: T.m3d("#5DADE8"), stroke: "#1B5D93", "stroke-width": 1.5 }));
-        return s;
-      }
+      const blocks = (n) => T.tabanBloklari(n, { stil: "width:100%;max-height:230px" });
       function tally(n) {
         const s = h("div.tally");
         const k = Math.min(n, 200);

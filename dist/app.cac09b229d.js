@@ -1,4 +1,4 @@
-window.SURUM="47c4f846d1";
+window.SURUM="cac09b229d";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -4143,6 +4143,23 @@ T.yuzen = TahtaYap("ana");
     geo: ["oyun-oruntu-treni", "kd-mat-3-3-1", "kd-mat-3-3-4", "kd-mat-3-3-7", "kup-gorunum", "kup-kur", "kup-say"],
     veri: ["grafik-atolyesi", "kd-mat-3-4-1"],
   };
+  /* Aynı beceriyi çalıştıran oyunlar tek kartta: listede seçili sınıfa uyan ilki görünür,
+     ötekiler oyunun içindeki "Başka biçim" düğmeleriyle açılır (adresleri ve kısayolları bozulmaz). */
+  const BICIM = [
+    ["strateji-sayi-baglari", "oyun-sayi-bagi"],
+    ["onluk-blok", "oyun-bloklari-say", "oyun-basamak-basket"],
+    ["oyun-denge", "kd-mat-3-2-8"],
+    ["oyun-ritmik", "oyun-tirtil"],
+    ["strateji-sayi-dogrusu", "oyun-dogru-atisi", "tavsan-zipla"],
+  ];
+  const bicimGrubu = (id) => BICIM.find((g) => g.includes(id));
+  T.bicimCubugu = function (id) {
+    const g = bicimGrubu(id); if (!g) return null;
+    const digerleri = g.filter((x) => x !== id && T.tools[x]); if (!digerleri.length) return null;
+    return h("div.row.bicim-cubugu", { style: { gap: "8px", alignItems: "center", margin: "0 0 10px", flexWrap: "wrap" } },
+      h("span.hint", { style: { color: "var(--chalk)" } }, "Aynı beceri, başka biçim:"),
+      digerleri.map((x) => h("button.btn.sm.c-chalk", { onclick: () => T.go("matematik-" + x) }, T.tools[x].title)));
+  };
   const oyunKonu = (id) => { for (const [k, l] of Object.entries(KONU_HARITA)) if (l.includes(id)) return k; return "sayi"; };
   T.sections.matematik = {
     title: "Matematik", icon: "math", tone: "sun",
@@ -4158,6 +4175,10 @@ T.yuzen = TahtaYap("ana");
           T.tools["dort-islem"] ? h("a.dort-kisayol", { href: "#matematik-dort-islem", title: "Toplama, çıkarma, çarpma ve bölmeyi modelle yap" }, T.icon("math"), "Dört işlem atölyesi") : null));
       let list = Object.entries(T.tools).filter(([, t]) => t.cat === cat && (t.back || "matematik") === "matematik")
         .sort((a, b) => (a[1].ilk || 99) - (b[1].ilk || 99));
+      /* birleştirilmiş oyunlardan yalnızca biri kart olarak görünür */
+      const gizle = new Set();
+      BICIM.forEach((grp) => { const var_ = grp.filter((x) => T.tools[x]); if (var_.length < 2) return; const bas = var_.find((x) => fitScore(T.tools[x], g)) || var_[0]; var_.forEach((x) => x !== bas && gizle.add(x)); });
+      list = list.filter(([id]) => !gizle.has(id));
       if (cat === "oyun") {
         let konu = "hepsi"; try { konu = localStorage.getItem("ta-oyun-konu") || "hepsi"; } catch (e) {}
         const say = (k) => list.filter(([id]) => oyunKonu(id) === k).length;
@@ -4172,6 +4193,13 @@ T.yuzen = TahtaYap("ana");
       wrap.append(h("div.tool-grid", (uygun.length ? uygun : list).map(kart)));
       if (uygun.length && diger.length) wrap.append(h("details.baska-sinif", { style: { marginTop: "18px" } }, h("summary", { style: { cursor: "pointer", fontWeight: 700, fontSize: "18px", color: "var(--chalk)" } }, "Başka sınıfların oyunları (" + diger.length + ")"), h("div.tool-grid", { style: { marginTop: "12px" } }, diger.map(kart))));
     },
+  };
+  /* oyun sayfasının üstüne "Başka biçim" düğmeleri */
+  const eskiToolPage = T.toolPage;
+  T.toolPage = function (view, id) {
+    const r = eskiToolPage(view, id);
+    try { const c = T.bicimCubugu(id); if (c) { const sb = view.querySelector(".stage-bar"); if (sb) sb.after(c); else view.prepend(c); } } catch (e) { console.error(e); }
+    return r;
   };
   const fitScore = (t, g) => (t.grades && g >= t.grades[0] && g <= t.grades[1] ? 1 : 0);
 

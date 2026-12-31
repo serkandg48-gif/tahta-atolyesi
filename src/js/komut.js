@@ -11,7 +11,7 @@
       l.push({ ad: t.title, tur: (T.sections[sec].title || sec), ek: t.short || t.desc || "", ic: t.ikon3 || t.icon, ac: () => T.go(sec + "-" + k) });
     });
     const komut = (ad, ic, ac, ek) => l.push({ ad, tur: "Komut", ic, ac, ek });
-    komut("Ekran perdesi", "moon", () => T.perde(), "Kısayol: B");
+    komut("Ekran perdesi", "perde", () => T.perde(), "Kısayol: B");
     komut("Arka planı değiştir", "bg", () => T.arkaPlanSec && T.arkaPlanSec());
     komut("Odaklanarak çalışma", "lotus", () => T.ambiyans && T.ambiyans.sec());
     komut("Sınıf değiştir", "class", () => T.pickClass());

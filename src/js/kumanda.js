@@ -57,5 +57,5 @@
     if (window.QRCode) { try { new window.QRCode(qr, { text: url, width: 240, height: 240, correctLevel: window.QRCode.CorrectLevel.M }); } catch (e) { qr.textContent = url; } } else qr.append(h("input.in", { value: url, readonly: true }));
     gostergeCiz();
   };
-  T.ekKomutlar = (T.ekKomutlar || []).concat({ ad: "Cep kumandası ve defter kamerası", ic: "qr", ac: () => T.kumanda(), ek: "Telefondan isim çek, fotoğraf yansıt" });
+  T.ekKomutlar = (T.ekKomutlar || []).concat({ ad: "Cep kumandası ve defter kamerası", ic: "telefon", ac: () => T.kumanda(), ek: "Telefondan isim çek, fotoğraf yansıt" });
 })();

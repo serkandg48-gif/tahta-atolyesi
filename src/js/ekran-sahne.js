@@ -47,5 +47,5 @@
     if (on && !d) document.body.append(h("button#boy-dug", { onclick: () => T.ogrenciBoyu(false), title: "Normal boya dön" }, "⬆ Normal boy"));
     if (!on && d) d.remove();
   };
-  T.ekKomutlar.push({ ad: "Öğrenci boyu", ic: "hand", ac: () => T.ogrenciBoyu(), ek: "Ekranı aşağı indir, küçükler uzansın" });
+  T.ekKomutlar.push({ ad: "Öğrenci boyu", ic: "cocuk", ac: () => T.ogrenciBoyu(), ek: "Ekranı aşağı indir, küçükler uzansın" });
 })();

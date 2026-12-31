@@ -70,9 +70,11 @@
   const ARAC_GRUP = [
     ["Zaman", ["timer", "clock", "takvim", "!besDakika|5 dakika kaldı|stopwatch"]],
     ["Seçim ve gruplar", ["name", "dice", "groups", "istasyon", "sozagi"]],
-    ["Sınıf düzeni", ["traffic", "noise", "orman", "dikkat", "sira", "mola", "bitirdim", "!derseInis|Sakinleşme zamanı|lotus", "!perde|Ekran perdesi|moon", "!kilit|Öğrenci modu|lock", "!ogrenciBoyu|Öğrenci boyu|hand", "!kumanda|Cep kumandası|qr"]],
-    ["Yazı ve panolar", ["yazitahtasi", "draw", "text", "yavasbakis", "@kesif-siniflandir|Sınıflandırma panosu|filter"]],
+    ["Sınıf düzeni", ["traffic", "noise", "orman", "dikkat", "sira", "mola", "bitirdim", "!derseInis|Sakinleşme zamanı|lotus", "!perde|Ekran perdesi|perde", "!kilit|Öğrenci modu|lock", "!ogrenciBoyu|Öğrenci boyu|cocuk", "!kumanda|Cep kumandası|telefon"]],
+    ["Yazı ve panolar", ["yazitahtasi", "draw", "text", "yavasbakis", "@kesif-siniflandir|Sınıflandırma panosu|siniflama"]],
   ];
+  /* Menüde her araca kendi 3B simgesi: aynı simgeyi paylaşan araçlar ayrıldı */
+  const MENU_IK = { istasyon: "istasyon", dikkat: "zil", noise: "sesolcer" };
   const sonlar = () => { try { return JSON.parse(localStorage.getItem("ta-son") || "[]"); } catch (e) { return []; } };
   const sonEkle = (x) => { try { const l = sonlar().filter((y) => y.k !== x.k); l.unshift(x); localStorage.setItem("ta-son", JSON.stringify(l.slice(0, 8))); } catch (e) {} };
   const aracBilgi = (k) => {
@@ -80,7 +82,7 @@
     if (k[0] === "!") { const [f, l, ic] = k.slice(1).split("|"); return { k, l, ic, ac: () => { panelKapat(); T[f] && T[f](); } }; }
     const sabit = ARACLAR.find((x) => x[0] === k);
     if (k !== "bg" && k !== "yazitahtasi" && !T.widgets[k]) return null;
-    return { k, l: sabit ? sabit[1] : T.widgets[k].title, ic: (sabit && sabit[2]) || (T.widgets[k] && T.widgets[k].icon), ac: () => aracAc(k) };
+    return { k, l: sabit ? sabit[1] : T.widgets[k].title, ic: MENU_IK[k] || (sabit && sabit[2]) || (T.widgets[k] && T.widgets[k].icon), ac: () => aracAc(k) };
   };
   const dersAd = { kitaplar: "Kitaplar", zeka: "Düşünme", duygu: "SDÖ", kultur: "Sınıf düzenimiz", olcme: "Ölçme" };
   const dersIk = { olcme: "chart" };

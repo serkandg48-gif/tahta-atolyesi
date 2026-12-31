@@ -4119,3 +4119,6 @@ input[type="range"] { height: 32px; }
 /* Hızlı yoklama: soru sınıfın okuyacağı yazı, tahtadan okunsun; harfler ve sayılar büyük */
 input.in.oa-y-soru { font: 800 clamp(24px, 2.4vw, 34px) var(--display); padding: 12px 18px; height: auto; }
 .oa-y-ad { font-size: clamp(32px, 3.2vw, 48px); } .oa-y-sayac b { font-size: clamp(36px, 3.4vw, 52px); }
+/* Seçim panoları sınıf görünümü: görev yazısı tahtadan okunsun */
+.fk-izgara:not([data-n="5"]) .fk-hucre { font-size: clamp(1.15rem, 2.1vw, 2rem); line-height: 1.25; padding: 14px; }
+.fk-izgara[data-n="5"] .fk-hucre { font-size: clamp(.95rem, 1.45vw, 1.35rem); }

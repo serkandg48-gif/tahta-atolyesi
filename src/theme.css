@@ -3541,7 +3541,7 @@ input[type="range"] { height: 32px; }
    plaka ve çubukta açık ızgara, ortadaki beşinci çizgi koyu. */
 .di-satir { gap: 8px; padding-top: 20px; }
 .di-satir::before { font-size: 13px; }
-.di-b2 { width: 64px; height: 64px; border: 2px solid #1E4BA8; background-color: #4C86E8;
+.di-b2 { width: 54px; height: 54px; border: 2px solid #1E4BA8; background-color: #4C86E8;
   background-image: linear-gradient(to right, transparent calc(50% - 1px), rgba(20,50,110,.75) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
     linear-gradient(to bottom, transparent calc(50% - 1px), rgba(20,50,110,.75) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
     repeating-linear-gradient(to right, transparent 0 5.6px, rgba(255,255,255,.35) 5.6px 6.4px), repeating-linear-gradient(to bottom, transparent 0 5.6px, rgba(255,255,255,.35) 5.6px 6.4px); }
@@ -3559,3 +3559,5 @@ input[type="range"] { height: 32px; }
 /* Kareli ızgara oyunları (Karınca turu, Alan ve çevre): çizim sahneye boyca sığsın, alt kenar kesilmesin */
 .dn-cerceve.olcekli .dn-izgara { max-height: 100%; display: grid; place-items: center; box-sizing: border-box; }
 .dn-cerceve.olcekli .dn-izgara .dn-svg { height: 330px; width: auto; max-width: 600px; }
+/* Ayna boyama: tahtada boşluk çok, kareler büyüsün */
+.dn-cerceve.olcekli .dn-sim { grid-template-columns: repeat(var(--n), 56px); } .dn-cerceve.olcekli .dn-hucre { width: 56px; height: 56px; }

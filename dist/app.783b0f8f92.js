@@ -1,4 +1,4 @@
-window.SURUM="b89b8785ca";
+window.SURUM="783b0f8f92";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -2352,12 +2352,14 @@ T.defPiece = (type, def) => (T.pieceTypes[type] = Object.assign({ rotStep: 15, v
 
   /* --- Taban blokları --- */
   const U = 22; // birlik küp kenarı
-  const cube = (x, y) => S("g", {}, S("rect", { x, y, width: U, height: U, rx: 1.5, fill: T.m3d("#3E95D6"), stroke: "#1B5D93", "stroke-width": 1.2 }), S("path", { d: `M${x + 2} ${y + U - 3}V${y + 2}H${x + U - 3}`, stroke: "rgba(255,255,255,.55)", "stroke-width": 1.4, fill: "none" }));
+  /* basamak başına ayrı renk: yüzlük mavi, onluk yeşil, birlik turuncu */
+  const RK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#F2A93B", "#B8741A"] };
+  const cube = (x, y, r = RK.y) => S("g", {}, S("rect", { x, y, width: U, height: U, rx: 1.5, fill: T.m3d(r[0]), stroke: r[1], "stroke-width": 1.2 }), S("path", { d: `M${x + 2} ${y + U - 3}V${y + 2}H${x + U - 3}`, stroke: "rgba(255,255,255,.55)", "stroke-width": 1.4, fill: "none" }));
   T.defPiece("yuzluk", { w: U * 10, h: U * 10, value: 100, label: "Yüzlük", rotStep: 90,
-    draw: () => { const g = S("g"); for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) g.append(cube(-U * 5 + i * U, -U * 5 + j * U)); return g; } });
+    draw: () => { const g = S("g"); for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) g.append(cube(-U * 5 + i * U, -U * 5 + j * U)); g.append(S("path", { d: `M0 ${-U * 5}V${U * 5}M${-U * 5} 0H${U * 5}`, stroke: RK.y[1], "stroke-width": 3 })); return g; } });
   T.defPiece("onluk", { w: U, h: U * 10, value: 10, label: "Onluk", rotStep: 90,
-    draw: () => { const g = S("g"); for (let j = 0; j < 10; j++) g.append(cube(-U / 2, -U * 5 + j * U)); return g; } });
-  T.defPiece("birlik", { w: U, h: U, value: 1, label: "Birlik", rotStep: 90, draw: () => cube(-U / 2, -U / 2) });
+    draw: () => { const g = S("g"); for (let j = 0; j < 10; j++) g.append(cube(-U / 2, -U * 5 + j * U, RK.o)); g.append(S("path", { d: `M${-U / 2} 0H${U / 2}`, stroke: RK.o[1], "stroke-width": 3 })); return g; } });
+  T.defPiece("birlik", { w: U, h: U, value: 1, label: "Birlik", rotStep: 90, draw: () => cube(-U / 2, -U / 2, RK.b) });
   T.defPiece("binlik", { w: U * 10 + 40, h: U * 10 + 40, value: 1000, label: "Binlik", rotStep: 90,
     draw: () => {
       const g = S("g"); const o = 6;
@@ -4581,9 +4583,13 @@ T.yuzen = TahtaYap("ana");
           let cx = 40;
           const col = (type, k, w, hgt, gap, perCol) => { for (let i = 0; i < k; i++) { const c = Math.floor(i / perCol), r = i % perCol; ps.push({ type, x: cx + w / 2 + c * (w + gap), y: 30 + hgt / 2 + r * (hgt + gap) }); } if (k) cx += Math.ceil(k / perCol) * (w + gap) + 30; };
           col("binlik", Math.floor(n / 1000), 260, 260, 20, 2);
-          col("yuzluk", Math.floor((n % 1000) / 100), 220, 220, 14, 2);
-          col("onluk", Math.floor((n % 100) / 10), 22, 220, 8, 1);
-          col("birlik", n % 10, 22, 22, 6, 5);
+          /* yüzlükler beşli sıralarda, onluklar arasında boşluk ve beşte bir ek aralık, birlikler onluk çerçeve gibi iki sıra beşli */
+          const Y = Math.floor((n % 1000) / 100), O = Math.floor((n % 100) / 10), B = n % 10;
+          for (let i = 0; i < Y; i++) ps.push({ type: "yuzluk", x: cx + 110 + (i % 5) * 250, y: 140 + Math.floor(i / 5) * 250 });
+          if (Y) cx += Math.min(Y, 5) * 250 + 20;
+          for (let i = 0; i < O; i++) ps.push({ type: "onluk", x: cx + 11 + i * 40 + (i >= 5 ? 24 : 0), y: 140 });
+          if (O) cx += O * 40 + (O > 5 ? 24 : 0) + 30;
+          for (let i = 0; i < B; i++) ps.push({ type: "birlik", x: cx + 11 + (i % 5) * 34, y: 30 + 220 - 11 - (B > 5 && i < 5 ? 34 : 0) });
           tv.set(ps);
         }),
         btn("leaf", "groups", "10'ları grupla", () => {

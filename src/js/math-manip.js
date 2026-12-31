@@ -71,9 +71,13 @@
           let cx = 40;
           const col = (type, k, w, hgt, gap, perCol) => { for (let i = 0; i < k; i++) { const c = Math.floor(i / perCol), r = i % perCol; ps.push({ type, x: cx + w / 2 + c * (w + gap), y: 30 + hgt / 2 + r * (hgt + gap) }); } if (k) cx += Math.ceil(k / perCol) * (w + gap) + 30; };
           col("binlik", Math.floor(n / 1000), 260, 260, 20, 2);
-          col("yuzluk", Math.floor((n % 1000) / 100), 220, 220, 14, 2);
-          col("onluk", Math.floor((n % 100) / 10), 22, 220, 8, 1);
-          col("birlik", n % 10, 22, 22, 6, 5);
+          /* yüzlükler beşli sıralarda, onluklar arasında boşluk ve beşte bir ek aralık, birlikler onluk çerçeve gibi iki sıra beşli */
+          const Y = Math.floor((n % 1000) / 100), O = Math.floor((n % 100) / 10), B = n % 10;
+          for (let i = 0; i < Y; i++) ps.push({ type: "yuzluk", x: cx + 110 + (i % 5) * 250, y: 140 + Math.floor(i / 5) * 250 });
+          if (Y) cx += Math.min(Y, 5) * 250 + 20;
+          for (let i = 0; i < O; i++) ps.push({ type: "onluk", x: cx + 11 + i * 40 + (i >= 5 ? 24 : 0), y: 140 });
+          if (O) cx += O * 40 + (O > 5 ? 24 : 0) + 30;
+          for (let i = 0; i < B; i++) ps.push({ type: "birlik", x: cx + 11 + (i % 5) * 34, y: 30 + 220 - 11 - (B > 5 && i < 5 ? 34 : 0) });
           tv.set(ps);
         }),
         btn("leaf", "groups", "10'ları grupla", () => {

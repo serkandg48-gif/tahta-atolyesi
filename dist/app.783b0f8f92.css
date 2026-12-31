@@ -4100,3 +4100,8 @@ input[type="range"] { height: 32px; }
 .di-b0 { width: 18px; height: 18px; background: #F2A93B; border: 2px solid #B8741A; }
 .di-satir > .di-b1:nth-of-type(5n), .di-satir > .di-b0:nth-of-type(5n) { margin-right: 12px; }
 .di-satir > .di-b2:nth-of-type(5n) { margin-right: 10px; }
+/* Kurabiye paylaşımı: ritmik çıkarma kutusu tabakların altına sığmıyor ve üstüne biniyordu. Kutu sağa, tabakların yanına alınır. */
+.dn-sahne:has(> .dn-ritmik) { grid-template-columns: minmax(0, 1fr) minmax(190px, 250px); gap: 18px; align-items: center; }
+.dn-sahne:has(> .dn-ritmik) > .dn-ritmik { margin-top: 0; align-self: center; text-align: center; }
+.dn-sahne:has(> .dn-ritmik) .dn-mutfak { gap: 14px; }
+.dn-sahne:has(> .dn-ritmik) .dn-tabak { width: 150px; min-height: 104px; }

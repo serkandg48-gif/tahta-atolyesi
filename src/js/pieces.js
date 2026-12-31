@@ -9,12 +9,14 @@ T.defPiece = (type, def) => (T.pieceTypes[type] = Object.assign({ rotStep: 15, v
 
   /* --- Taban blokları --- */
   const U = 22; // birlik küp kenarı
-  const cube = (x, y) => S("g", {}, S("rect", { x, y, width: U, height: U, rx: 1.5, fill: T.m3d("#3E95D6"), stroke: "#1B5D93", "stroke-width": 1.2 }), S("path", { d: `M${x + 2} ${y + U - 3}V${y + 2}H${x + U - 3}`, stroke: "rgba(255,255,255,.55)", "stroke-width": 1.4, fill: "none" }));
+  /* basamak başına ayrı renk: yüzlük mavi, onluk yeşil, birlik turuncu */
+  const RK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#F2A93B", "#B8741A"] };
+  const cube = (x, y, r = RK.y) => S("g", {}, S("rect", { x, y, width: U, height: U, rx: 1.5, fill: T.m3d(r[0]), stroke: r[1], "stroke-width": 1.2 }), S("path", { d: `M${x + 2} ${y + U - 3}V${y + 2}H${x + U - 3}`, stroke: "rgba(255,255,255,.55)", "stroke-width": 1.4, fill: "none" }));
   T.defPiece("yuzluk", { w: U * 10, h: U * 10, value: 100, label: "Yüzlük", rotStep: 90,
-    draw: () => { const g = S("g"); for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) g.append(cube(-U * 5 + i * U, -U * 5 + j * U)); return g; } });
+    draw: () => { const g = S("g"); for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) g.append(cube(-U * 5 + i * U, -U * 5 + j * U)); g.append(S("path", { d: `M0 ${-U * 5}V${U * 5}M${-U * 5} 0H${U * 5}`, stroke: RK.y[1], "stroke-width": 3 })); return g; } });
   T.defPiece("onluk", { w: U, h: U * 10, value: 10, label: "Onluk", rotStep: 90,
-    draw: () => { const g = S("g"); for (let j = 0; j < 10; j++) g.append(cube(-U / 2, -U * 5 + j * U)); return g; } });
-  T.defPiece("birlik", { w: U, h: U, value: 1, label: "Birlik", rotStep: 90, draw: () => cube(-U / 2, -U / 2) });
+    draw: () => { const g = S("g"); for (let j = 0; j < 10; j++) g.append(cube(-U / 2, -U * 5 + j * U, RK.o)); g.append(S("path", { d: `M${-U / 2} 0H${U / 2}`, stroke: RK.o[1], "stroke-width": 3 })); return g; } });
+  T.defPiece("birlik", { w: U, h: U, value: 1, label: "Birlik", rotStep: 90, draw: () => cube(-U / 2, -U / 2, RK.b) });
   T.defPiece("binlik", { w: U * 10 + 40, h: U * 10 + 40, value: 1000, label: "Binlik", rotStep: 90,
     draw: () => {
       const g = S("g"); const o = 6;

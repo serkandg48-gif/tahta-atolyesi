@@ -3561,3 +3561,12 @@ input[type="range"] { height: 32px; }
 .dn-cerceve.olcekli .dn-izgara .dn-svg { height: 330px; width: auto; max-width: 600px; }
 /* Ayna boyama: tahtada boşluk çok, kareler büyüsün */
 .dn-cerceve.olcekli .dn-sim { grid-template-columns: repeat(var(--n), 56px); } .dn-cerceve.olcekli .dn-hucre { width: 56px; height: 56px; }
+/* Sabah rutini Günün sayısı: bloklar beyaz kartta ve okunur boyda */
+.sb-blocks-svg { display: block; background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(27,42,74,.12); width: min(100%, 360px); height: 150px; box-sizing: border-box; }
+/* Duygumetre: on yüz iki sıra beşli, tahtadan seçilecek büyüklükte (boş alan kalmasın) */
+.dy-faces:not(.sm):not(.kucuk) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.dy-faces:not(.sm):not(.kucuk) .dy-face { padding: 18px 8px; font-size: clamp(17px, 1.6vw, 24px); }
+.dy-faces:not(.sm):not(.kucuk) .dy-face svg { width: clamp(84px, 9vw, 140px); height: auto; }
+/* Hızlı yoklama: soru sınıfın okuyacağı yazı, tahtadan okunsun; harfler ve sayılar büyük */
+input.in.oa-y-soru { font: 800 clamp(24px, 2.4vw, 34px) var(--display); padding: 12px 18px; height: auto; }
+.oa-y-ad { font-size: clamp(32px, 3.2vw, 48px); } .oa-y-sayac b { font-size: clamp(36px, 3.4vw, 52px); }

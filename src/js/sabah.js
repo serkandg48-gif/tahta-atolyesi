@@ -343,7 +343,8 @@
     }));
     paintOps();
     const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10;
-    const blok = h("div.sb-blocks", Array.from({ length: H }, () => h("i.y")), Array.from({ length: Tn }, () => h("i.o")), Array.from({ length: O }, () => h("i.b")));
+    /* sitenin ortak blok çizimi: basamak başına renk, beşli öbekler, beyaz zemin üstünde */
+    const blok = h("div.sb-blocks.sb-blocks-svg", T.tabanBloklari(n, { stil: "width:100%;height:100%" }));
     body.append(
       h("div.sb-numhead",
         h("div.sb-num", n),

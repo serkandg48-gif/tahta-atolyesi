@@ -1,4 +1,4 @@
-window.SURUM="bce8b81b7c";
+window.SURUM="df2735851c";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -4007,7 +4007,8 @@ T.yuzen = TahtaYap("ana");
     }));
     paintOps();
     const H = Math.floor(n / 100), Tn = Math.floor((n % 100) / 10), O = n % 10;
-    const blok = h("div.sb-blocks", Array.from({ length: H }, () => h("i.y")), Array.from({ length: Tn }, () => h("i.o")), Array.from({ length: O }, () => h("i.b")));
+    /* sitenin ortak blok çizimi: basamak başına renk, beşli öbekler, beyaz zemin üstünde */
+    const blok = h("div.sb-blocks.sb-blocks-svg", T.tabanBloklari(n, { stil: "width:100%;height:100%" }));
     body.append(
       h("div.sb-numhead",
         h("div.sb-num", n),
@@ -15527,7 +15528,7 @@ T.KELIME_BANKASI = {"ü":{"hece":["ül","lü","ün","nü","üm","mü","üt","ük
       yorgun: [eye.half, '<path d="M38 68h24" stroke-width="4.5"/>', ""],
       endiseli: [eye.normal, '<path d="M34 70q4-6 8 0t8 0t8 0t8 0" stroke-width="4" fill="none"/>', '<path d="M28 31l14-4M72 31l-14-4" stroke-width="4"/>'],
       uzgun: [eye.normal, '<path d="M32 72q18-16 36 0" stroke-width="5" fill="none"/>', '<path d="M28 30l14 5M72 30l-14 5" stroke-width="4"/>'],
-      korkmus: [eye.wide, '<path d="M36 70q14-10 28 0" stroke-width="4.5" fill="none"/>', '<path d="M27 27l15 6M73 27l-15 6" stroke-width="4"/>'],
+      korkmus: [eye.wide, '<path d="M36 70q14-10 28 0" stroke-width="4.5" fill="none"/>', '<path d="M27 33l15 -7M73 33l-15 -7" stroke-width="4"/>'],
       kizgin: [eye.normal, '<path d="M34 72q16-12 32 0" stroke-width="5" fill="none"/>', '<path d="M26 30l16 8M74 30l-16 8" stroke-width="5"/>'],
     }[d[0]];
     s.innerHTML = `<circle cx="50" cy="50" r="44" fill="${c}" opacity=".18"/><circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="4"/><g fill="#1B2A4A" stroke="#1B2A4A" stroke-linecap="round" stroke-linejoin="round">${F[2]}${F[0]}${F[1]}</g>`;

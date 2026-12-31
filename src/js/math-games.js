@@ -301,8 +301,10 @@
     const seg = (opts, curV, on) => h("div.seg", opts.map(([v, l]) => h("button", { "aria-pressed": String(v === curV), onclick: (e) => { e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.target))); on(v); } }, l)));
     const sahneKap = h("div.oy-sahne", stage);
     host.append(h("div.row", seg([[0, "Kolay"], [1, "Orta"], [2, "Zor"]], L, (v) => { L = v; restart(); }), seg(MODES, mode, (v) => { mode = v; restart(); }), h("div.spacer"), scoreEl), track, sahneKap);
-    const arka = T.Sahne && T.Sahne.arkaPlan ? T.Sahne.arkaPlan(sahneKap, T.Sahne.oyunTemasi(id)) : null;
-    sahneKap.classList.add("tema-" + (T.Sahne ? T.Sahne.oyunTemasi(id) : "cayir"));
+    /* düz sürüm (3B açılmayan tahtalar): sahne yardımcıları yoksa sade arka planla çalışır */
+    const tema = T.Sahne && T.Sahne.oyunTemasi ? T.Sahne.oyunTemasi(id) : "cayir";
+    const arka = T.Sahne && T.Sahne.arkaPlan ? T.Sahne.arkaPlan(sahneKap, tema) : null;
+    sahneKap.classList.add("tema-" + tema);
     function paintTrack() {
       const pct = (n / ROUNDS) * 100;
       track.replaceChildren(h("div", { style: { position: "absolute", inset: "0", width: pct + "%", background: "linear-gradient(90deg, var(--leaf), var(--sun))", transition: "width .4s" } }),

@@ -117,6 +117,56 @@ function wav(pcm, rate = 24000) {
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n, true);
   const out = new Uint8Array(44 + n); out.set(new Uint8Array(h), 0); out.set(pcm, 44); return out;
 }
+/* Doğal sesin sonundaki cızırtıyı temizler. Model bazen konuşma bittikten sonra kısa bir parazit üretiyor;
+   ayrıca ses dalgası sıfırda bitmeyince hoparlörde "çıt" duyuluyor.
+   1) Konuşmadan bir sessizlikle ayrılmış, kısa ve zayıf (ya da cızırtı gibi sık titreşen) son parçayı atar.
+   2) Sondaki boşluğu kısaltır, başa ve sona kısa bir yumuşak geçiş koyar. Harf seslerinde yalnızca 2. adım uygulanır. */
+function temizle(wavB, yalnizGecis) {
+  try {
+    if (!wavB || wavB.length < 48 || wavB[0] !== 82 || wavB[1] !== 73 || wavB[8] !== 87) return wavB;
+    const dv0 = new DataView(wavB.buffer, wavB.byteOffset, wavB.length);
+    const rate = dv0.getUint32(24, true) || 24000;
+    const n = Math.floor((wavB.length - 44) / 2);
+    const s = new Float32Array(n);
+    for (let i = 0; i < n; i++) s[i] = dv0.getInt16(44 + i * 2, true) / 32768;
+    const F = Math.max(1, Math.round(rate * 0.01)), nf = Math.ceil(n / F);
+    const rms = new Float32Array(nf), zcr = new Float32Array(nf);
+    let tepe = 0;
+    for (let f = 0; f < nf; f++) {
+      let t = 0, z = 0; const a = f * F, b = Math.min(n, a + F);
+      for (let i = a; i < b; i++) { t += s[i] * s[i]; if (i > a && (s[i] >= 0) !== (s[i - 1] >= 0)) z++; }
+      rms[f] = Math.sqrt(t / (b - a)); zcr[f] = z / (b - a); if (rms[f] > tepe) tepe = rms[f];
+    }
+    if (tepe < 0.003) return wavB;
+    const sessiz = Math.max(tepe * 0.06, 0.004);
+    /* yüksek parçaları bul (en az 150 ms sessizlikle ayrılmış) */
+    const parca = []; let bas = -1, son = -1;
+    for (let f = 0; f < nf; f++) {
+      if (rms[f] > sessiz) { if (bas < 0) bas = f; else if (f - son > 15) { parca.push([bas, son]); bas = f; } son = f; }
+    }
+    if (bas >= 0) parca.push([bas, son]);
+    if (!parca.length) return wavB;
+    if (!yalnizGecis) {
+      for (let k = 0; k < 2 && parca.length > 1; k++) {
+        const [a, b] = parca[parca.length - 1];
+        let pt = 0, zt = 0; for (let f = a; f <= b; f++) { if (rms[f] > pt) pt = rms[f]; zt += zcr[f]; }
+        const uzun = b - a + 1, zort = zt / uzun;
+        const parazit = uzun <= 60 && ((zort > 0.3 && pt < tepe * 0.5) || pt < tepe * 0.15);
+        if (!parazit) break;
+        parca.pop();
+      }
+    }
+    const sonKare = parca[parca.length - 1][1];
+    const bitis = Math.min(n, (sonKare + 1) * F + Math.round(rate * 0.08));
+    const out = new Float32Array(s.subarray(0, bitis));
+    const gir = Math.min(out.length, Math.round(rate * 0.005)), cik = Math.min(out.length, Math.round(rate * 0.04));
+    for (let i = 0; i < gir; i++) out[i] *= i / gir;
+    for (let i = 0; i < cik; i++) out[out.length - 1 - i] *= i / cik;
+    const pcm = new Uint8Array(out.length * 2), dv = new DataView(pcm.buffer);
+    for (let i = 0; i < out.length; i++) dv.setInt16(i * 2, Math.max(-32768, Math.min(32767, Math.round(out[i] * 32768))), true);
+    return wav(pcm, rate);
+  } catch (e) { return wavB; }
+}
 async function ses(env, metin, istem, ses_) {
   const modeller = (env.TTS_MODEL ? [env.TTS_MODEL] : []).concat(["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]);
   let son = { fail: "upstream" };
@@ -342,7 +392,7 @@ async function api(request, env, path) {
     const depo = env.SES.get(env.SES.idFromName("ses:" + anahtar.slice(0, 2)));
     const varolan = await depo.al(anahtar);
     const ses_h = { "content-type": "audio/wav", "cache-control": "public, max-age=31536000, immutable" };
-    if (varolan) return new Response(unb64u(varolan), { headers: ses_h });
+    if (varolan) return new Response(temizle(unb64u(varolan), !!harf), { headers: ses_h });
     const ip = request.headers.get("cf-connecting-ip") || "x";
     const iq = await genel(env).kullan(today() + ":ses:" + (await sha(ip)).slice(0, 16), Math.max(1, parseInt(env.TTS_IP_LIMIT, 10) || 150));
     if (!iq.ok) return err("tts_limit", "Doğal ses bugünlük doldu, cihazın sesi kullanılıyor.", 429);
@@ -351,7 +401,7 @@ async function api(request, env, path) {
     let g; try { g = await ses(env, metin, istem, sesAdi); } catch { g = { fail: "network" }; }
     if (g.fail) { await genel(env).iade(today() + ":ses"); return err("tts_" + g.fail, "Doğal ses şu an üretilemedi.", 503); }
     if (g.wav.length < 120000) await depo.koy(anahtar, b64u(g.wav));
-    return new Response(g.wav, { headers: ses_h });
+    return new Response(temizle(g.wav, !!harf), { headers: ses_h });
   }
 
   const user = await readSession(env, request);

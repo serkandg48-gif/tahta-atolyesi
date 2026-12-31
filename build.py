@@ -174,7 +174,7 @@ def main():
     if (dist / "pwa").exists():
         shutil.rmtree(dist / "pwa")
     shutil.copytree(SRC / "pwa", dist / "pwa")
-    ikonlar = sorted("/ikon3d/" + f.name for f in (SRC / "ikon3d").glob("*") if f.is_file())
+    ikonlar = sorted("/ikon3d/" + f.name + ("?v=2" if f.suffix == ".webp" else "") for f in (SRC / "ikon3d").glob("*") if f.is_file())  # ?v, icons.js T.IKON_SURUM ile aynı olmalı
     on = ["/", f"/app.{surum}.css", f"/app.{surum}.js", "/pwa/ikon-192.png"] + ikonlar
     sw = (SRC / "sw.js").read_text(encoding="utf-8").replace("__SURUM__", surum).replace("__ONBELLEK__", _j2.dumps(on))
     (dist / "sw.js").write_text(sw, encoding="utf-8")

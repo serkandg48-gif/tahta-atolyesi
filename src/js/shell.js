@@ -70,7 +70,7 @@
   const ARAC_GRUP = [
     ["Zaman", ["timer", "clock", "takvim", "!besDakika|5 dakika kaldı|stopwatch"]],
     ["Seçim ve gruplar", ["name", "dice", "groups", "istasyon", "sozagi"]],
-    ["Sınıf düzeni", ["traffic", "noise", "orman", "dikkat", "sira", "mola", "bitirdim", "!derseInis|Sakinleşme zamanı|lotus", "!perde|Ekran perdesi|perde", "!kilit|Öğrenci modu|lock", "!ogrenciBoyu|Öğrenci boyu|cocuk", "!kumanda|Cep kumandası|telefon"]],
+    ["Sınıf düzeni", ["traffic", "noise", "dikkat", "sira", "mola", "bitirdim", "!derseInis|Sakinleşme zamanı|lotus", "!perde|Ekran perdesi|perde", "!kilit|Öğrenci modu|lock", "!ogrenciBoyu|Öğrenci boyu|cocuk", "!kumanda|Cep kumandası|telefon"]],
     ["Yazı ve panolar", ["yazitahtasi", "draw", "text", "yavasbakis", "@kesif-siniflandir|Sınıflandırma panosu|siniflama"]],
   ];
   /* Menüde her araca kendi 3B simgesi: aynı simgeyi paylaşan araçlar ayrıldı */

@@ -240,22 +240,31 @@
       async function start() { T.sound.unlock();
         if (T.muzik && T.muzik.aktif && T.muzik.aktif()) { T.muzik.birak(); T.toast("Ses ölçer hoparlörü duymasın diye müzik durduruldu"); }
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          /* Tarayıcının otomatik ses kazancı ve gürültü bastırması kapalı: açık kalırsa sınıf bağırsa da ölçer düz kalıyordu */
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const an = ctx.createAnalyser(); an.fftSize = 512;
+          if (ctx.state === "suspended") await ctx.resume();
+          const an = ctx.createAnalyser(); an.fftSize = 1024;
           ctx.createMediaStreamSource(stream).connect(an);
           const buf = new Uint8Array(an.fftSize);
           startBtn.disabled = true;
-          const loop = () => {
+          /* Ses desibel ölçeğinde okunur (kulak böyle duyar), kısa süre yumuşatılır.
+             Sınır yaklaşık 1,5 saniye aşılınca Şşşş uyarısı çıkar; konuşma kesik kesik olsa da süre birikir. */
+          let duz = 0, son = performance.now();
+          const loop = (t = performance.now()) => {
+            const dt = Math.min(0.2, (t - son) / 1000); son = t;
             an.getByteTimeDomainData(buf);
-            let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
-            const lvl = T.clamp(Math.sqrt(sum / buf.length) * 2.4, 0, 100);
+            let sum = 0; for (const v of buf) sum += ((v - 128) / 128) ** 2;
+            const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-6);
+            const ham = T.clamp((db + 62) / 52 * 100, 0, 100);
+            duz = ham > duz ? duz + (ham - duz) * 0.5 : duz + (ham - duz) * 0.08;
+            const lvl = duz;
             fill.style.height = lvl + "%";
             const loud = lvl > d.limit;
-            over = loud ? over + 1 : Math.max(0, over - 2);
-            fill.style.background = loud ? "var(--bad)" : lvl > d.limit * 0.7 ? "var(--sun)" : "var(--leaf)";
-            if (over > 45 && d.uyari && Date.now() - sonUyari > 6000) { sonUyari = Date.now(); T.sssUyari(d.sesli); }
-            face.textContent = over > 30 ? "Biraz sessizlik lütfen" : lvl > d.limit * 0.7 ? "Dikkat, ses yükseliyor" : "Harika gidiyoruz";
+            over = loud ? over + dt : Math.max(0, over - dt * 0.5);
+            fill.style.background = loud ? "var(--bad)" : lvl > d.limit * 0.75 ? "var(--sun)" : "var(--leaf)";
+            if (over > 1.5 && d.uyari && Date.now() - sonUyari > 6000) { sonUyari = Date.now(); over = 0; T.sssUyari(d.sesli); }
+            face.textContent = over > 0.8 || Date.now() - sonUyari < 3000 ? "Biraz sessizlik lütfen" : lvl > d.limit * 0.75 ? "Dikkat, ses yükseliyor" : "Harika gidiyoruz";
             raf = requestAnimationFrame(loop);
           };
           loop();

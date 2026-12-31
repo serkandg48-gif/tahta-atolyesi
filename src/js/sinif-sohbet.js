@@ -137,7 +137,7 @@
   const CICEK = [["blossom", 12, 96, 7], ["sunflower", 38, 88, 12], ["herb", 54, 98, 7], ["mushroom", 72, 97, 7], ["blossom", 92, 98, 7], ["sunflower", 26, 99, 10], ["herb", 8, 99, 7]];
   const AGAC = [["evergreen_tree", 27, 70, 34, .55], ["deciduous_tree", 44, 68, 32, .5], ["evergreen_tree", 61, 69, 30, .5], ["evergreen_tree", 4, 84, 56, .85], ["deciduous_tree", 17, 80, 58, .8], ["deciduous_tree", 79, 82, 62, .85], ["evergreen_tree", 95, 86, 58, .9]];
   W.orman = {
-    title: "Sessiz orman", icon: "tree", tone: "leaf", w: 760, h: 520, desc: "Sakin çalıştıkça orman canlanır",
+    title: "Sessiz orman", icon: "tree", tone: "leaf", group: "Gizli", w: 760, h: 520, desc: "Sakin çalıştıkça orman canlanır",
     init: () => ({ limit: 55, gece: false }),
     render(body, w, api) {
       const d = w.data;

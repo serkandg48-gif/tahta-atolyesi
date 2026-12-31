@@ -41,7 +41,7 @@
     render(host) {
       const g = T.store.grade();
       let list = SCENES.filter((s) => g >= s.g[0] && g <= s.g[1]); if (!list.length) list = SCENES;
-      let cur = list[0], photo = null, step = 0, notes = { 1: [], 2: [], 3: [] }, hints = false, aiQs = null;
+      let cur = list[0], photo = null, step = 0, notes = { 1: [], 2: [], 3: [] }, hints = false;
       const STEPS = ["Sessizce bak", "Ne fark ettin?", "Ne merak ediyorsun?", "Matematik hikâyesi"];
       const pic = h("div.mat.ms-pic", { style: { display: "grid", placeItems: "center", background: "#fff" } });
       const side = h("div.paper", { style: { padding: "16px", display: "grid", gap: "10px", alignContent: "start", maxHeight: "var(--stage-h)", overflow: "auto" } });
@@ -59,7 +59,8 @@
         const inp = h("input.in", { placeholder: step === 3 ? "Bir öğrencinin matematik hikâyesi" : "Bir öğrencinin cümlesini yaz, Enter", "aria-label": "Not" });
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && inp.value.trim() && step > 0) { notes[step].push(inp.value.trim()); paintSide(); } });
         const prompts = { 0: "Öğrenciler 30 saniye konuşmadan bakar. Bir şey fark eden başparmağını göğsünde kaldırır.", 1: "Ne fark ettin? Doğru ya da yanlış cevap yoktur; her gözlem yazılır.", 2: "Ne merak ediyorsun? Sorular sayı, miktar, şekil üzerine olabilir.", 3: "Resimdeki sayılarla bir hikâye kur: '3 kuş vardı, 2 kuş daha geldi...'" };
-        const sample = step === 1 ? (photo ? (aiQs && aiQs.notice) : cur.notice) : step === 2 ? (photo ? (aiQs && aiQs.wonder) : cur.wonder) : step === 3 ? (photo ? (aiQs && aiQs.story && [aiQs.story]) : ["Resimdeki bir durumu toplama, çıkarma ya da çarpma cümlesiyle anlat."]) : null;
+        const FOTO_IPUCU = { 1: ["Kaç tane görüyorsun? Nasıl saydın?", "Gruplar, sıralar ya da tekrar eden bir düzen var mı?", "En büyüğü, en küçüğü hangisi?", "Hangi şekilleri görüyorsun?"], 2: ["Saymadan kaç tane olduğunu nasıl bulabiliriz?", "Hepsi eşit paylaştırılsa kime kaç düşer?", "Bir tane daha eklesek ya da çıkarsak ne değişir?"] };
+        const sample = step === 1 ? (photo ? FOTO_IPUCU[1] : cur.notice) : step === 2 ? (photo ? FOTO_IPUCU[2] : cur.wonder) : step === 3 ? ["Resimdeki bir durumu toplama, çıkarma ya da çarpma cümlesiyle anlat."] : null;
         side.replaceChildren(h("div", { style: { fontWeight: 800, fontSize: "20px" } }, STEPS[step]), h("div.hint", prompts[step]),
           step > 0 ? inp : null,
           step > 0 ? h("div", { style: { display: "grid", gap: "8px" } }, notes[step].map((n, i) => h("div", { style: { background: ["#fff6b8", "#d7f0ff", "#ffe0d6", "#e3f7d9"][i % 4], padding: "8px 12px", borderRadius: "6px", fontFamily: "var(--hand)", fontSize: "22px", boxShadow: "0 2px 0 rgba(0,0,0,.15)", display: "flex", gap: "6px" } }, h("span", { style: { flex: 1 } }, n), h("button.btn.sm.icon.c-chalk", { "aria-label": "Sil", onclick: () => { notes[step].splice(i, 1); paintSide(); } }, T.icon("close"))))) : null,
@@ -70,25 +71,13 @@
           h("select.in", { style: { width: "auto" }, "aria-label": "Resim", onchange: (e) => { const s = SCENES[+e.target.value]; cur = s; photo = null; step = 0; notes = { 1: [], 2: [], 3: [] }; paintAll(); } },
             SCENES.map((s, i) => h("option", { value: i, selected: s === cur && !photo }, `${s.t} (${s.cat})`))),
           h("button.btn.c-chalk", { onclick: () => { const i = (SCENES.indexOf(cur) + 1) % SCENES.length; cur = SCENES[i]; photo = null; step = 0; notes = { 1: [], 2: [], 3: [] }; paintAll(); } }, T.icon("next"), "Başka resim"),
-          h("label.btn.c-sun", { style: { cursor: "pointer" } }, T.icon("bg"), "Kendi fotoğrafın", h("input", { type: "file", accept: "image/*", style: { display: "none" }, onchange: (e) => { const f = e.target.files[0]; if (!f) return; photo = { url: URL.createObjectURL(f), file: f }; aiQs = null; step = 0; notes = { 1: [], 2: [], 3: [] }; paintAll(); } })),
-          photo && photo.file && T.ai.mode() ? h("button.btn.c-grape", { onclick: askAI }, T.icon("spark"), "Fotoğraf için soru öner") : null);
-      }
-      async function askAI() {
-        side.replaceChildren(h("div.ai-status", h("div.spinner"), "Fotoğraf inceleniyor..."));
-        try {
-          const j = await T.ai.askJSON(`Bu fotoğraf ${g}. sınıfta matematik konuşması (number talk / resimli konuşma) için kullanılacak. Türkçe ve TDK yazımıyla:
-- notice: öğrencilerin fark edebileceği 4 matematiksel gözlem (sayı, miktar, şekil, örüntü, ölçü)
-- wonder: 3 merak sorusu
-- story: resimdeki sayılarla kısa bir matematik hikâyesi örneği
-JSON: {"notice": ["..."], "wonder": ["..."], "story": "..."}`, { images: [photo.file] });
-          aiQs = j; hints = true; step = 1; paintAll();
-        } catch (e) { side.replaceChildren(h("p", "Öneri alınamadı: " + (e.message || "bağlantı sorunu"))); }
+          h("label.btn.c-sun", { style: { cursor: "pointer" }, title: "Karede çocuk, yüz ya da ad olmasın" }, T.icon("bg"), "Kendi fotoğrafın", h("input", { type: "file", accept: "image/*", style: { display: "none" }, onchange: (e) => { const f = e.target.files[0]; if (!f) return; photo = { url: URL.createObjectURL(f), file: f }; step = 0; notes = { 1: [], 2: [], 3: [] }; paintAll(); } })));
       }
       function paintAll() { paintChooser(); paintPic(); paintSteps(); paintSide(); }
       /* Görsel aramadan gelen fotoğraf (dosya yok, yalnız adres ve künye) */
-      host._fotoKoy = (url, kunye) => { photo = { url, file: null, kunye }; aiQs = null; step = 0; notes = { 1: [], 2: [], 3: [] }; paintAll(); };
+      host._fotoKoy = (url, kunye) => { photo = { url, file: null, kunye }; step = 0; notes = { 1: [], 2: [], 3: [] }; paintAll(); };
       host.append(chooser, stepBar, h("div.ms-duzen", pic, side),
-        h("p.hint", "Kendi fotoğrafını kullan: sınıftaki bir raf, bahçedeki çiçekler, yemekhanedeki tabaklar. Öğrencilerin çevresindeki matematik en iyi konuşmayı başlatır."));
+        h("p.hint", "Kendi fotoğrafını kullan: sınıftaki bir raf, bahçedeki çiçekler, yemekhanedeki tabaklar. Karede çocuk, yüz ya da ad olmasın; öğrenci defteri ya da ürünü çekmeye gerek yok. Fotoğraf yalnızca bu cihazda gösterilir, hiçbir yere gönderilmez."));
       paintAll();
     },
   };

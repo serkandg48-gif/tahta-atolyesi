@@ -359,8 +359,14 @@
           const no = sv("text", { x: (ax + bx) / 2 + (y1 === y2 ? 0 : x1 === u ? -16 : 16), y: (ay + by) / 2 + (y1 === y2 ? (y1 === u ? -10 : 22) : 5), "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#1B2A4A", opacity: 0 }); no.textContent = birimler.length + 1; svg.append(no);
           birimler.push({ ln, no }); } }
       const RENK = ["#E4553F", "#2E7DD1", "#3FA36B", "#F2A93B", "#8A5BD6"];
-      const kg = sv("g", { transform: `translate(${u},${u})` }), ic = sv("g"), karImg = sv("image", { href: "/oyun3d/karinca.webp", width: 50, height: 50, x: -25, y: -25 });
-      ic.append(karImg); kg.append(ic); svg.append(kg);
+      /* Üstten görünen küçük karınca: bir kare kenarından kısa, dönünce ters dönmez, bacakları sırayla adım atar */
+      const kg = sv("g", { transform: `translate(${u},${u})` }), ic = sv("g"), bacaklar = [[0, 1], [1, 0], [2, 1], [0, 0], [1, 1], [2, 0]].map(([i, alt]) => {
+        const g = sv("g", { transform: `translate(${-1 + i * 2.2},0)` }), yan = alt ? 1 : -1;
+        g.append(sv("path", { d: `M0 0 L${-2 + i * 1.5} ${yan * 6} L${-4 + i * 3} ${yan * 10}`, stroke: "#2B1D3A", "stroke-width": 1.4, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" })); return { g, grup: (i + alt) % 2 }; });
+      bacaklar.forEach((b) => ic.append(b.g));
+      [["ellipse", { cx: -8, cy: 0, rx: 6.5, ry: 4.6 }], ["ellipse", { cx: 0, cy: 0, rx: 3.4, ry: 2.6 }], ["circle", { cx: 6.4, cy: 0, r: 3.6 }]].forEach(([t, a2]) => ic.append(sv(t, Object.assign({ fill: "#3A2A4F", stroke: "#1B1226", "stroke-width": 1 }, a2))));
+      ic.append(sv("path", { d: "M9 -1.5 Q13 -5 15 -4 M9 1.5 Q13 5 15 4", stroke: "#2B1D3A", "stroke-width": 1.2, fill: "none", "stroke-linecap": "round" }));
+      kg.append(ic); svg.append(kg);
       a.sahne.append(h("div.dn-izgara", svg));
       let yuruyor = false;
       const yuru = () => {
@@ -368,15 +374,18 @@
         const birimSure = 650, top = cevre * birimSure, bas = performance.now(); let sonBirim = -1;
         const ad = (z) => {
           const t = Math.min(1, (z - bas) / top), d = t * cevre; /* birim cinsinden yol */
-          let kal = d, k = 0; while (k < 3 && kal > (k % 2 === 0 ? w : hh)) { kal -= k % 2 === 0 ? w : hh; k++; }
+          /* her birimin sonunda kısaca yavaşlar: çocuk adımları sayarken ritim tutar */
+          const fr = d - Math.floor(d), dY = t === 1 ? cevre : Math.floor(d) + fr * fr * (3 - 2 * fr);
+          let kal = dY, k = 0; while (k < 3 && kal > (k % 2 === 0 ? w : hh)) { kal -= k % 2 === 0 ? w : hh; k++; }
           const [x1, y1] = kose[k], [x2, y2] = kose[k + 1], uz = k % 2 === 0 ? w : hh, f = Math.min(1, kal / uz);
-          const x = x1 + (x2 - x1) * f, y = y1 + (y2 - y1) * f, yon = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 180;
-          /* doğal yürüyüş: adım ritminde hafif sallanma ve sekme */
-          const adim = z / 90, sal = Math.sin(adim) * 7, sek = Math.abs(Math.sin(adim)) * 1.6;
-          kg.setAttribute("transform", `translate(${x},${y - sek})`); ic.setAttribute("transform", `rotate(${yon + sal})`);
+          const x = x1 + (x2 - x1) * f, y = y1 + (y2 - y1) * f, yon = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+          /* bacaklar üçlü gruplar hâlinde sırayla ileri geri gider */
+          const adim = Math.sin(z / 70) * 14;
+          bacaklar.forEach((b) => b.g.setAttribute("transform", b.g.getAttribute("transform").replace(/ rotate\([^)]*\)/, "") + ` rotate(${b.grup ? adim : -adim})`));
+          kg.setAttribute("transform", `translate(${x},${y})`); ic.setAttribute("transform", `rotate(${yon})`);
           const bitti = Math.min(birimler.length - 1, Math.floor(d - 1e-6));
           for (let i = sonBirim + 1; i <= bitti; i++) { if (d >= i + 1 - 1e-6 || t === 1) { birimler[i].ln.setAttribute("stroke", RENK[i % RENK.length]); birimler[i].no.setAttribute("opacity", 1); sonBirim = i; T.sound && T.sound.pop && T.sound.pop(); } }
-          if (t < 1) requestAnimationFrame(ad); else { yuruyor = false; ic.setAttribute("transform", "rotate(180)"); }
+          if (t < 1) requestAnimationFrame(ad); else { yuruyor = false; ic.setAttribute("transform", "rotate(-90)"); }
         };
         requestAnimationFrame(ad);
       };

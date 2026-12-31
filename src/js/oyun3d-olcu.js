@@ -3,7 +3,9 @@
 (function () {
   const R = (a, b) => Math.floor(a + Math.random() * (b - a + 1)), P = (l) => l[Math.floor(Math.random() * l.length)];
   const yakin = (ans, n = 4, sp = 3, min = 1) => { const o = new Set([ans]); let t = 0; while (o.size < n && t++ < 200) { const v = ans + R(-sp, sp); if (v >= min && v !== ans) o.add(v); } return T.shuffle([...o]); };
-  const kayit = (id, title, icon, tone, grades, short) => { T.tools["oyun-" + id] = { cat: "oyun", title, icon, tone, grades, short, render() {} }; };
+  /* Bu oyunların düz sürümü yok: 3B açılmazsa benzer 2B araçlara yönlendirilir. */
+  const YEDEK = { "kesir-dogru": [["matematik-kesir-serit", "Kesir şeridi"], ["matematik-kesir-duvari", "Kesir duvarı"]], "kesir-model": [["matematik-kesir-duvari", "Kesir duvarı"], ["matematik-kesir-serit", "Kesir şeridi"]], havuz: [["matematik-kesir-serit", "Kesir şeridi"]], cetvel: [["matematik-oyun-solucan", "Tırtılı ölç"]] };
+  const kayit = (id, title, icon, tone, grades, short) => { T.tools["oyun-" + id] = { cat: "oyun", title, icon, tone, grades, short, render(host) { T.uc3dYok(host, YEDEK[id] || [["matematik", "Matematik oyunları"]]); } }; };
   kayit("kesir-dogru", "Kesir sayı doğrusu", "lale", "leaf", [2, 4], "Uğur böceği taştan taşa zıplar: basit ve bileşik kesirler");
   kayit("kesir-model", "Kesir modelleri", "cikolata", "sun", [2, 4], "Pizza, çikolata, bardak, pasta: payı ve paydayı değiştir, kesri gör");
   kayit("cetvel", "Cetvelle ölç", "cetvel", "sky", [1, 4], "Nesneyi cetvelle ölç, en yakın santimetreyi bul");

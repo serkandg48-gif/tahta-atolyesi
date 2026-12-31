@@ -15,15 +15,15 @@
     let x = r(2, Math.min(9, ust)); const adim = ["" + x];
     const n = g <= 2 ? 4 : 5;
     for (let i = 0; i < n; i++) {
-      const islem = g >= 3 && x <= 12 && Math.random() < 0.3 ? "×" : g >= 3 && x % 2 === 0 && x > 4 && Math.random() < 0.3 ? "÷" : Math.random() < 0.5 && x > 3 ? "-" : "+";
+      const islem = g >= 3 && x <= 12 && Math.random() < 0.3 ? "×" : g >= 3 && x % 2 === 0 && x > 4 && Math.random() < 0.3 ? "÷" : Math.random() < 0.5 && x > 3 ? "−" : "+";
       let s;
       if (islem === "×") { s = r(2, g >= 4 ? 5 : 3); x *= s; }
       else if (islem === "÷") { s = 2; x /= 2; }
-      else if (islem === "-") { s = r(1, Math.min(x - 1, g <= 2 ? 5 : 15)); x -= s; }
+      else if (islem === "−") { s = r(1, Math.min(x - 1, g <= 2 ? 5 : 15)); x -= s; }
       else { s = r(1, Math.max(1, Math.min(ust - x, g <= 2 ? 6 : 20))); x += s; }
       adim.push(islem + " " + s);
     }
-    return { tur: "Zihinden işlem zinciri", yonerge: "Ben söylerim, siz kafanızda tutarsınız. Kâğıt kalem yok!", ana: adim.join("  →  "), cevap: "Sonuç: " + x, ipucu: "Her adımda bir öğrenciye ara sonucu sorun." };
+    return { tur: "Zihinden işlem zinciri", yonerge: "Ben söylerim, siz kafanızda tutarsınız. Kâğıt kalem yok!", ana: adim.join("  →  "), adimlar: adim, cevap: "Sonuç: " + x, ipucu: "Her adımda bir öğrenciye ara sonucu sorun." };
   }
   const FARKLI = {
     k: [["elma", "armut", "havuç", "muz"], ["kedi", "köpek", "masa", "tavşan"], ["kırmızı", "mavi", "sarı", "kalem"], ["üçgen", "kare", "daire", "kitap"], ["pazartesi", "salı", "ocak", "cuma"], ["2", "4", "7", "8"], ["uçak", "gemi", "otobüs", "bulut"]],
@@ -60,8 +60,12 @@
   T.besDakika = function () {
     const g = T.store.grade(); let son = -1, bitis = Date.now() + 5 * 60000, cevapAcik = false, et;
     const kart = h("div.bd-kart"), bar = h("i"), sure = h("span.bd-sure");
-    const yeni = () => { let i; do i = r(0, URET.length - 1); while (i === son && URET.length > 1); son = i; et = URET[i](g); cevapAcik = false; ciz(); };
-    const ciz = () => kart.replaceChildren(h("small.bd-tur", et.tur), h("p.bd-yon", et.yonerge), h("div.bd-ana", et.ana),
+    const yeni = () => { let i; do i = r(0, URET.length - 1); while (i === son && URET.length > 1); son = i; et = URET[i](g); cevapAcik = false; acik = 1; ciz(); };
+    /* zincirde adımlar tek tek açılır: çocuk ara sonucu aklında tutar */
+    let acik = 1;
+    const anaEl = () => !et.adimlar ? h("div.bd-ana", et.ana) : h("div", h("div.bd-ana", et.adimlar.slice(0, acik).join("  →  ")),
+      acik < et.adimlar.length ? h("button.btn.c-leaf", { onclick: () => { acik++; ciz(); } }, "Sonraki adım (" + acik + " / " + et.adimlar.length + ")") : null);
+    const ciz = () => kart.replaceChildren(h("small.bd-tur", et.tur), h("p.bd-yon", et.yonerge), anaEl(),
       cevapAcik ? h("p.bd-cevap", et.cevap) : h("button.btn.c-chalk.bd-goster", { onclick: () => { cevapAcik = true; ciz(); } }, T.icon("eye"), "Cevabı göster"),
       h("p.bd-ipucu", et.ipucu));
     const iv = setInterval(() => { const k = Math.max(0, bitis - Date.now()); bar.style.width = (k / 3000) + "%"; sure.textContent = Math.floor(k / 60000) + ":" + T.pad(Math.floor(k / 1000) % 60); if (!k) { clearInterval(iv); T.sound.ok && T.sound.ok(); sure.textContent = "Süre doldu"; } }, 500);

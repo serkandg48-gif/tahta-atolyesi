@@ -87,7 +87,7 @@
   const dersAd = { kitaplar: "Kitaplar", zeka: "Düşünme", duygu: "SDÖ", kultur: "Sınıf düzenimiz", olcme: "Ölçme" };
   const dersIk = { olcme: "chart" };
   const dersler = () => T.menu().map((m) => ({ k: m[0], l: dersAd[m[0]] || m[1], ic: dersIk[m[0]] || m[3], gizli: !T.bolumGorunur(m[0]), ac: () => T.go(m[0]) }))
-    .concat({ k: "sabah", l: "Sabah rutini", ic: "sun", ac: () => T.go("sabah") }, { k: "sinif", l: "Sınıfım", ic: "class", ac: () => T.go("sinif") }, { k: "plan", l: "Plan", ic: "plan", ac: () => T.go("plan") }, { k: "vekil", l: "Dersimi dolduracak öğretmene notlar", ic: "not", ac: () => T.go("vekil") });
+    .concat({ k: "sabah", l: "Sabah rutini", ic: "sun", ac: () => T.go("sabah") }, { k: "sinif", l: "Sınıfım", ic: "class", ac: () => T.go("sinif") }, { k: "plan", l: "Plan", ic: "plan", ac: () => T.go("plan") }, { k: "vekil", l: "Yerime derse girecek öğretmene notlar", ic: "not", ac: () => T.go("vekil") });
   /* Alttaki menünün panelleri: her bölüm tek bir yerde durur */
   const PANEL = { ders: ["turkce", "matematik"], yasam: ["duygu", "kultur", "sabah"], ogretmen: ["sinif", "plan", "kitaplar", "vekil"] };
   let dockOrtam = null;

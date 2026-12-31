@@ -82,12 +82,54 @@ T.auth = (function () {
 })();
 
 T.ai = (function () {
+  /* Tahtanın kendi yapay zekâsı: yeni Chrome sürümlerinde bilgisayarda çalışan küçük Gemini modeli (Prompt API).
+     Kota yok, veri cihazdan çıkmaz. Kısa işler (kısa metin, soru, çeviri) önce burada denenir;
+     uzun işler (ders planı) ve fotoğraflı istekler sitenin paylaşılan anahtarına gider.
+     Model yoksa, Türkçe desteklemiyorsa ya da hata verirse sessizce paylaşılan anahtara geçilir. */
+  const YEREL_OPT = { expectedInputs: [{ type: "text", languages: ["tr"] }], expectedOutputs: [{ type: "text", languages: ["tr"] }] };
+  let yerelVar = false, yerelDurum = "yok"; // yok | unavailable | downloadable | downloading | available
+  const chromeMu = (() => { try { const b = navigator.userAgentData && navigator.userAgentData.brands; if (b) return b.some((x) => /Google Chrome/.test(x.brand)); } catch (e) {} return /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\/|YaBrowser|SamsungBrowser/.test(navigator.userAgent); })();
+  const yerelHazir = (async () => {
+    try { const LM = self.LanguageModel; if (LM && LM.availability) { yerelDurum = await LM.availability(YEREL_OPT); yerelVar = yerelDurum === "available"; } }
+    catch (e) { yerelVar = false; yerelDurum = "unavailable"; }
+    return yerelVar;
+  })();
+  /* Model indirilebilir durumdaysa öğretmen bir kez dokunarak indirir (Chrome indirmeyi ancak bir dokunuştan sonra başlatır). */
+  async function yerelIndir(ilerleme) {
+    yerelDurum = "downloading";
+    const s = await self.LanguageModel.create(Object.assign({ monitor(m) { m.addEventListener("downloadprogress", (e) => ilerleme && ilerleme(e.loaded)); } }, YEREL_OPT));
+    try { s.destroy(); } catch (e) {}
+    yerelDurum = "available"; yerelVar = true;
+  }
+  const NOT_KEY = "ta-chrome-notu-kapali";
+  /* Chrome önerisi ve tahtanın kendi modeli hakkında kısa not; kapatılabilir, siteyi engellemez. */
+  function yerelNot(yenile) {
+    let kapali = false; try { kapali = localStorage.getItem(NOT_KEY) === "1"; } catch (e) {}
+    if (yerelVar) return null;
+    const kapat = T.h("button.btn.sm.c-chalk", { onclick: () => { try { localStorage.setItem(NOT_KEY, "1"); } catch (e) {} yenile(); } }, "Kapat");
+    if (yerelDurum === "downloadable" || yerelDurum === "downloading") {
+      const dur = T.h("span.hint");
+      const dug = T.h("button.btn.sm.c-leaf", { disabled: yerelDurum === "downloading", onclick: async () => { dug.disabled = true; dur.textContent = "İndiriliyor..."; try { await yerelIndir((x) => (dur.textContent = "İndiriliyor: %" + Math.round(x * 100))); dur.textContent = ""; yenile(); } catch (e) { dur.textContent = "İndirilemedi. İnternet bağlantısını ve diskte boş yer olduğunu kontrol et."; dug.disabled = false; } } }, "Tahtanın yapay zekâsını indir");
+      return T.h("p.hint.ai-not", "Bu Chrome kendi yapay zekâsını çalıştırabilir. Bir kez indirirsen kısa işler kotasız ve internete veri göndermeden yapılır. İndirme birkaç GB tutar, okul ağında uzun sürebilir. ", dug, " ", dur);
+    }
+    if (kapali) return null;
+    if (!chromeMu) return T.h("p.hint.ai-not", "Kısa yapay zekâ işlerini kotasız yapmak için siteyi güncel Google Chrome ile açmanı öneririz. Bu tarayıcıda site çalışır, yapay zekâ sitenin ortak hakkını kullanır. ", kapat);
+    return T.h("p.hint.ai-not", "Bu bilgisayar Chrome'un kendi yapay zekâsını çalıştıramıyor (donanım yetmiyor ya da Chrome eski). Yapay zekâ sitenin ortak hakkıyla çalışmaya devam eder. ", kapat);
+  }
+  async function yerelSor(prompt) {
+    const s = await self.LanguageModel.create(Object.assign({ initialPrompts: [{ role: "system", content: "Türkiye'deki ilkokul öğretmenlerine yardım ediyorsun. Türkiye Türkçesiyle, TDK yazım kurallarına uygun yaz." }] }, YEREL_OPT));
+    try {
+      return await Promise.race([s.prompt(prompt), new Promise((_, no) => setTimeout(() => no(new Error("zaman")), 90000))]);
+    } finally { try { s.destroy(); } catch (e) {} }
+  }
   function mode() {
     if (T.cap.sample) return "claude";
     if (T.auth.user()) return "site";
+    if (yerelVar) return "yerel";
     return null;
   }
-  async function ask(prompt, { onText, images, json } = {}) {
+  /* agir: true → uzun iş (ders planı); paylaşılan anahtar varsa ona gider. */
+  async function ask(prompt, { onText, images, json, agir } = {}) {
     const m = mode();
     if (m === "claude") {
       const o = { modelTier: "default", onText: onText ? ({ text }) => onText(text) : undefined };
@@ -95,11 +137,23 @@ T.ai = (function () {
       const r = await T.cap.sample(prompt, o);
       return r.text;
     }
-    if (m === "site") {
+    const fotolu = !!(images && images.length), site = !!T.auth.user();
+    const yerelDene = async () => { const t = await yerelSor(prompt); if (!t || !String(t).trim()) throw new Error("bos"); onText && onText(t); return t; };
+    if (yerelVar && !fotolu && (!site || (!agir && prompt.length <= 6000))) {
+      try { return await yerelDene(); }
+      catch (e) { if (!site) throw { code: "yerel", message: T.auth.available() ? "Bu tahtanın kendi yapay zekâsı yanıt veremedi. Google ile giriş yaparsan sitenin yapay zekâsıyla devam edebilirsin." : "Bu tahtanın kendi yapay zekâsı yanıt veremedi. Biraz sonra yeniden dene." }; }
+    }
+    if (site) {
       const imgs = await Promise.all((images || []).map(async (b) => ({ mime: b.type || "image/jpeg", data: await blobB64(await shrink(b)) })));
-      const j = await T.auth.call("/api/ai", { method: "POST", body: JSON.stringify({ prompt, images: imgs, json: !!json }) });
-      onText && onText(j.text);
-      return j.text;
+      try {
+        const j = await T.auth.call("/api/ai", { method: "POST", body: JSON.stringify({ prompt, images: imgs, json: !!json }) });
+        onText && onText(j.text);
+        return j.text;
+      } catch (e) {
+        /* paylaşılan hak dolduysa ve tahtanın kendi modeli varsa onunla dene */
+        if (e && (e.code === "limit" || e.code === "global_limit" || e.code === "busy") && yerelVar && !fotolu) { try { return await yerelDene(); } catch (e2) {} }
+        throw e;
+      }
     }
     throw { code: "none", message: T.auth.available() ? "Yapay zekâyı kullanmak için Google ile giriş yap." : "Yapay zekâ bu ortamda kullanılamıyor." };
   }
@@ -151,19 +205,22 @@ T.ai = (function () {
 
   /* Durum kutusu: oturum değişince kendini yeniler. */
   function statusEl() {
-    const box = T.h("div.ai-status");
-    const draw = () => {
+    const kutu = T.h("div.ai-status-kap"), box = T.h("div.ai-status"), not = T.h("div");
+    kutu.append(box, not);
+    const draw = () => { not.replaceChildren(...[yerelNot(draw)].filter(Boolean)); draw0(); };
+    const draw0 = () => {
       const m = mode(), q = T.auth.quota(), u = T.auth.user();
       if (m === "claude") return box.replaceChildren(T.icon("spark"), T.h("span", "Yapay zekâ hazır: Claude bu sayfada çalışıyor."));
       if (m === "site") return box.replaceChildren(T.icon("spark"),
-        T.h("span", "Yapay zekâ hazır. ", u.name ? u.name + " olarak giriş yaptın. " : "", q ? "Bugün kalan hakkın: " + q.left + " / " + q.limit + "." : ""));
+        T.h("span", "Yapay zekâ hazır. ", u.name ? u.name + " olarak giriş yaptın. " : "", q ? "Bugün kalan hakkın: " + q.left + " / " + q.limit + ". " : "", yerelVar ? "Kısa işler bu tahtanın kendi yapay zekâsıyla yapılır, hakkından düşmez." : ""));
+      if (m === "yerel") return box.replaceChildren(T.icon("spark"), T.h("span", "Kısa işler için bu tahtanın kendi yapay zekâsı hazır, giriş gerekmez. Ders planı gibi uzun işler için Google ile giriş yap."), T.auth.available() ? T.auth.button() : null);
       if (T.auth.available()) return box.replaceChildren(T.icon("spark"), T.h("span", "Yapay zekâyı kullanmak için Google ile giriş yap. Anahtar ya da şifre gerekmez."), T.auth.button());
       box.replaceChildren(T.icon("spark"), T.h("span", navigator.onLine === false ? "İnternet bağlantısı yok. Bağlanınca yeniden dene. Bu arada örnekleri inceleyebilirsin." : "Yapay zekâ sunucusu şu an yanıt vermiyor. Biraz sonra yeniden dene. Bu arada örnekleri inceleyebilirsin."));
     };
     draw();
     const off = T.auth.on(() => { if (!box.isConnected) return off(); draw(); });
-    T.auth.ready.then(draw);
-    return box;
+    T.auth.ready.then(draw); yerelHazir.then(draw);
+    return kutu;
   }
-  return { mode, ask, askJSON, parseJSON, statusEl };
+  return { mode, ask, askJSON, parseJSON, statusEl, yerelHazir, yerel: () => yerelVar, yerelDurum: () => yerelDurum, chromeMu };
 })();

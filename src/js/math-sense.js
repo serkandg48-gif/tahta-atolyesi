@@ -111,7 +111,11 @@
           h("button", { "aria-pressed": String(konu === k), onclick: () => { try { localStorage.setItem("ta-oyun-konu", k); } catch (e) {} T.route(); } }, l, h("small", String(n))))));
         if (konu !== "hepsi") list = list.filter(([id]) => oyunKonu(id) === konu);
       }
-      wrap.append(h("div.tool-grid", list.map(([k, t]) => T.aracKart("matematik-" + k, Object.assign({}, t, { short: t.short || (t.grades ? t.grades[0] + "-" + t.grades[1] + ". sınıf" : "") }), "sun"))));
+      /* seçili sınıfa uygun olanlar önde; diğer sınıflarınki altta kapalı bir bölümde */
+      const kart = ([k, t]) => T.aracKart("matematik-" + k, Object.assign({}, t, { short: t.short || (t.grades ? t.grades[0] + "-" + t.grades[1] + ". sınıf" : "") }), "sun");
+      const uygun = list.filter(([, t]) => !t.grades || fitScore(t, g)), diger = list.filter(([, t]) => t.grades && !fitScore(t, g));
+      wrap.append(h("div.tool-grid", (uygun.length ? uygun : list).map(kart)));
+      if (uygun.length && diger.length) wrap.append(h("details.baska-sinif", { style: { marginTop: "18px" } }, h("summary", { style: { cursor: "pointer", fontWeight: 700, fontSize: "18px", color: "var(--chalk)" } }, "Başka sınıfların oyunları (" + diger.length + ")"), h("div.tool-grid", { style: { marginTop: "12px" } }, diger.map(kart))));
     },
   };
   const fitScore = (t, g) => (t.grades && g >= t.grades[0] && g <= t.grades[1] ? 1 : 0);

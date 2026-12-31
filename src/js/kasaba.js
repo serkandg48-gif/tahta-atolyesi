@@ -45,7 +45,7 @@
       host.append(h("div.ks-sahne", kap, fis, ust, basamak, alt, yuk));
       let mahalleI = Math.max(0, MAHALLE.findIndex(([, ls]) => [...ls].some((l) => asamaOf(l) < 4)));
       Promise.all([T.sahne3(kap, { kamera: [0, 5, 16], bak: [0, 1.4, -3], fov: 40, env: ["#E8F6FF", "#A9D6A0", "#4C6B3C"] }, api), T.modelYukle("sincap"), T.modelYukle("kedi"), T.modelYukle("kopek"), T.modelYukle("robot"), T.modelYukle("baykus")])
-        .then(([c]) => { if (!c) { yuk.textContent = "Bu cihazda 3B çizim açılamadı."; return; } kur(c).catch((e) => { console.error(e); yuk.textContent = "Kasaba kurulamadı."; }); })
+        .then(([c]) => { if (!c) { T.uc3dYok(yuk, [["birinci-ses-avi", "Ses avı"], ["birinci-ses-nerede", "Ses nerede?"]]); return; } kur(c).catch((e) => { console.error(e); yuk.textContent = "Kasaba kurulamadı."; }); })
         .catch((e) => { console.error(e); yuk.textContent = "Kasaba yüklenemedi. Sayfayı yenileyip tekrar dene."; });
 
       async function kur(c) {

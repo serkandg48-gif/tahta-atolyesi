@@ -133,7 +133,7 @@ JSON biçimi:
 {"baslik": "...", "ders": "...", "sinif": "...", "sure": "...", "ciktilar": ["..."], "kavramlar": ["..."], "materyaller": ["..."],
  "akis": [{"dk": 5, "baslik": "Dikkat çekme", "metin": "paragraflar, satır sonu için \\n", "arac": ["timer"]}],
  "farklilastirma": {"destek": "...", "zenginlestirme": "..."}, "degerlendirme": "...", "sorun": "beklenmedik durumlarda ne yapılır"}
-Adım sürelerinin toplamı ders süresine eşit olsun.`, { onText: (t) => (live.textContent = t.slice(-1200)) });
+Adım sürelerinin toplamı ders süresine eşit olsun.`, { agir: true, onText: (t) => (live.textContent = t.slice(-1200)) });
         if (secCikti.length) j.ciktilar = secCikti.map((x) => x.kod + " " + x.metin);
         current = j; renderPlan(out, j);
       } catch (e) {
@@ -238,7 +238,7 @@ ${(p.akis || []).map((s) => `<tr><td><b>${esc(s.baslik)}</b><br>${s.dk} dk</td><
 Türkiye Yüzyılı Maarif Modeli temalarına göre sıralı ve tekrar etmeyen kısa konu başlıkları öner. Öğrenme çıktısı kodu uydurma. TDK yazımına uy. Her satır en fazla 12 kelime.
 Haftalar:
 ${list}
-JSON: {"konular": ["1. haftanın konusu", "2. haftanın konusu", ...]}`);
+JSON: {"konular": ["1. haftanın konusu", "2. haftanın konusu", ...]}`, { agir: true });
           let k2 = 0; rows.forEach((r) => { if (!r.tatil) r.konu = (j.konular || [])[k2++] || ""; });
           paint(rows, need, have);
         } catch (e) { status.replaceChildren("Konular üretilemedi: " + (e.message || "bağlantı sorunu")); }

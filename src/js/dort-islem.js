@@ -83,7 +83,7 @@
             govde = h("div.di-tablo", kols);
             if (!S.bitti) {
               const bl = BAS[i].toLowerCase();
-              if (bekleyen > 0) mesaj = buyuk(COGUL_I[i]) + " sonuç satırına taşı. Bloklara dokun ya da sürükle.";
+              if (bekleyen > 0) { mesaj = buyuk(COGUL_I[i]) + " sonuç satırına taşı. Bloklara dokun ya da sürükle."; dugmeler.push(h("button.btn.c-leaf", { onclick: () => { S.kol[i] += bekleyen; S.t1[i] = 0; S.t2[i] = 0; S.el[i] = 0; T.sound.pop(); ciz(); } }, "Hepsini taşı")); }
               else if (S.hazir) mesaj = "Yeni " + TEKIL_I[i + 1] + " " + COGUL[i + 1] + " sütununa taşı.";
               else if (S.kol[i] > 9 && i < 2) { mesaj = "9'dan fazla " + bl + " oldu. Bir basamakta en çok 9 olabilir. 10 " + TEKIL_I[i] + " birleştirip 1 " + BAS[i + 1].toLowerCase() + " yap."; dugmeler.push(h("button.btn.c-sun", { onclick: () => { S.kol[i] -= 10; S.hazir = true; T.sound.ok(); ciz(); } }, "Birleştir")); }
               else { const son = i >= n - 1; mesaj = BAS[i] + " basamağına hangi rakamı yazarız? Sonuç satırındaki " + COGUL_I[i] + " say ve yaz."; yazilacak = [i, yazKutu(S.kol[i], () => { S.sonuc[i] = S.kol[i]; sonrakiSutun(son); })]; }

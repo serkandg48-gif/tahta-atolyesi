@@ -99,6 +99,9 @@
   /* 3B nesne resimleri (Fluent 3B emoji) */
   const e3 = (ad, cls = "") => h("img.dn-3b" + cls, { src: "/oyun3d/" + ad + ".webp", alt: "", draggable: false });
   T.e3 = e3;
+  /* Ürün başına gerçekçi fiyat aralığı (TL, 2026): ekmek 231 TL gibi sayılar çıkmasın. */
+  const FIYAT = { elma: [25, 60], süt: [30, 70], ekmek: [10, 20], peynir: [120, 320], muz: [45, 95], kalem: [10, 60], defter: [25, 90], top: [90, 350], "oyuncak ayı": [150, 450], çorap: [30, 90], üzüm: [40, 95], çilek: [60, 140], havuç: [15, 45] };
+  const fiyat = (u) => { const [a, b] = FIYAT[u[0]] || [12, 200]; return rnd(a, b); };
   const URUN = [["elma", "elma"], ["süt", "sut"], ["ekmek", "ekmek"], ["peynir", "peynir"], ["muz", "muz"], ["kalem", "kalem"], ["defter", "defter"], ["top", "top"], ["oyuncak ayı", "ayi"], ["çorap", "corap"], ["üzüm", "uzum"], ["çilek", "cilek"], ["havuç", "havuc"]];
   const etiket = (ad, fiyat) => h("div.dn-urun", e3(ad[1], ".dn-emoji"), h("b", fiyat + " TL"), h("small", ad[0]));
   const kurabiye = () => h("div.dn-kurabiye", e3("kurabiye"));
@@ -120,16 +123,16 @@
   /* MAT.3.2.2: Market kasası: üstünü ver */
   oyun("MAT.3.2.2.", { ad: "Market kasası: para üstü", ikon: "money", renk: "#E0692F", renk2: "#FFE2CC", giris: "Müşteriye para üstünü ver!",
     yeni(a, t) {
-      const u = URUN[rnd(0, URUN.length - 1)], f = rnd(12, 480), ver = f < 100 ? 100 : f < 200 ? 200 : 500, toplamaMi = t % 3 === 2;
+      const u = URUN[rnd(0, URUN.length - 1)], f = fiyat(u), ver = [20, 50, 100, 200, 500].find((b) => b > f) || 500, toplamaMi = t % 3 === 2;
       if (toplamaMi) {
-        const u2 = URUN[rnd(0, URUN.length - 1)], f2 = rnd(12, 400 - Math.min(f, 380));
+        const u2 = URUN[rnd(0, URUN.length - 1)], f2 = fiyat(u2);
         a.soru(u[0] + " ve " + u2[0] + " toplam kaç lira?");
         a.sahne.append(h("div.dn-market", h("div.dn-raf"), h("div.dn-sepet", etiket(u, f), etiket(u2, f2)), h("div.dn-kasa", h("span", "KASA"), h("b", "? TL"))));
         return a.tuslar((x) => x === f + f2, { ipucu: "Basamakları alt alta düşün: önce birlikler!" });
       }
       a.soru(u[0] + " " + f + " TL. Müşteri " + ver + " TL verdi. Para üstü kaç lira?");
       a.sahne.append(h("div.dn-market", h("div.dn-raf"), h("div.dn-sepet", etiket(u, f)), h("div.dn-kasa", h("span", "MÜŞTERİ VERDİ"), h("b", ver + " TL"))));
-      a.tuslar((x) => x === ver - f, { ipucu: ver + " - " + f + " işlemini yap. Onluklara ayırabilirsin." });
+      a.tuslar((x) => x === ver - f, { ipucu: ver + " − " + f + " işlemini yap. Onluklara ayırabilirsin." });
     } });
   /* MAT.3.2.3: Fide bahçesi: çarpma tahmini */
   oyun("MAT.3.2.3.", { ad: "Fide bahçesi", ikon: "fide", renk: "#2FA84F", renk2: "#DDF5DF", giris: "Bahçede kaç fide var? Sıraları ve sütunları say!",

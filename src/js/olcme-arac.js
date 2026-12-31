@@ -62,7 +62,7 @@
   function olcekSayfasi(view, o) {
     const wrap = h("div.view-inner.genis"); view.append(wrap);
     const ogr = T.store.activeClass().students;
-    let duzen = false;
+    let duzen = false, gizli = false;
     const ciz = () => {
       o = olcek(o.id); if (!o) return T.go("olcme");
       const say = [0, 0, 0]; ogr.forEach((st) => { const d = duzey(o, (o.puan || {})[st.id]); if (d) say[d.d]++; });
@@ -83,12 +83,13 @@
         h("b", "Düzeylere göre geri bildirim"), DUZEY.map(([k, l]) => h("label", l, h("textarea.in", { rows: 2, value: (o.geri || GERI)[k], onchange: (e) => yaz((c) => { const x = c.olcekler.find((q) => q.id === o.id); x.geri = Object.assign({}, GERI, x.geri || {}); x.geri[k] = e.target.value; }) })))) : null;
       wrap.replaceChildren(
         h("div.stage-bar", h("button.btn.icon.c-chalk", { "aria-label": "Geri", onclick: () => T.go("olcme") }, T.icon("back")), h("h2", o.ad), h("span.hint", (o.tur === "liste" ? "Kontrol listesi" : "Dereceleme ölçeği") + " · " + tarihYaz(o.tarih)), h("div.grow"),
+          h("button.btn.c-chalk" + (gizli ? ".on" : ""), { title: "Tahtada puanları sınıftan gizle", onclick: () => { gizli = !gizli; ciz(); } }, T.icon("eye"), gizli ? "Puanları göster" : "Puanları gizle"),
           h("button.btn.c-chalk" + (duzen ? ".on" : ""), { onclick: () => { duzen = !duzen; ciz(); } }, T.icon("edit"), duzen ? "Düzenlemeyi bitir" : "Ölçütleri düzenle")),
         h("div.oa-dz", kriterDuzen ? kriterDuzen : null, h("div.oa-tablo-kap",
           h("p.hint", { style: { margin: "0 0 8px" } }, o.tur === "liste" ? "Hücreye dokun: + (var), − (yok), boş." : "Hücreye dokun: 3 İyi, 2 Orta, 1 Geliştirilmeli, boş. Satır dolunca düzey kendiliğinden hesaplanır."),
-          h("table.oa-tablo", h("tr", h("th", "Öğrenci"), o.kriter.map((k) => h("th", k)), h("th", "Düzey")),
+          h("table.oa-tablo" + (gizli ? ".oa-gizli" : ""), h("tr", h("th", "Öğrenci"), o.kriter.map((k) => h("th", k)), h("th", "Düzey")),
             ogr.map((st) => { const d = duzey(o, (o.puan || {})[st.id]); return h("tr", h("td.oa-ad", T.avatar(st.name, 26), st.name), o.kriter.map((_, i) => hucre(st, i)), h("td", d ? h("span.oa-rozet", { style: { background: DUZEY[d.d][2] } }, DUZEY[d.d][1], h("small", d.top)) : h("span.hint", "…"))); })))),
-        h("div.oa-ozet", DUZEY.map(([, l, c], i) => h("div", { style: { "--c": c } }, h("b", String(say[i])), l)), h("div.grow"),
+        h("div.oa-ozet", gizli ? null : DUZEY.map(([, l, c], i) => h("div", { style: { "--c": c } }, h("b", String(say[i])), l)), h("div.grow"),
           h("button.btn.sm.c-chalk", { onclick: () => yazdir(formOlcek(o, false), "yatay") }, T.icon("plan"), "Boş form"),
           h("button.btn.sm.c-chalk", { onclick: () => yazdir(formOlcek(o, true), "yatay") }, T.icon("plan"), "Sonuçları yazdır"),
           h("button.btn.sm.c-chalk", { onclick: () => yazdir(geriFisleri(o), "dikey") }, T.icon("plan"), "Geri bildirim fişleri"),

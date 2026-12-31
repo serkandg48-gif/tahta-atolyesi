@@ -51,16 +51,18 @@
 
   T.oyun3B = function (id, def) {
     const OY = T.tools["oyun-" + id] || T.tools[id]; if (!OY) return;
+    const eski = OY.render;
     OY.render = function (host) {
+      if (eski && !T.webglVar()) return T.uc3dYedek(host, eski);
       const g = T.store.grade(); let L = def.seviye ? def.seviye(g) : g <= 1 ? 0 : g <= 3 ? 1 : 2;
       const D = { takim: true, puan: [0, 0], sira: 0, simge: def.simge || "⭐" };
       const kap = T.h("div.sh-kap.d3-kap"), ust = T.h("div.sh-ust"), yuk = T.h("div.d3-yuk", def.yukleniyor || "Sahne kuruluyor...");
       kap.append(yuk, ust); host.append(kap);
       const afis = T.h("div.tv-afis"), skor = T.h("div.tv-skor"), alt = T.h("div.tv-alt"); ust.append(afis, skor, alt);
       const ayar = T.h("div.row.tv-ayar"); host.append(ayar);
-      T.three().then(kur).catch(() => (yuk.textContent = "Bu cihazda 3B çizim açılamadı."));
+      T.three().then(kur).catch(() => (eski ? T.uc3dYedek(host, eski) : (yuk.textContent = "Bu cihazda 3B çizim açılamadı.")));
       function kur(THREE) {
-        let r; try { r = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { yuk.textContent = "Bu cihazda 3B çizim açılamadı."; return; }
+        let r; try { r = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { if (eski) T.uc3dYedek(host, eski); else yuk.textContent = "Bu cihazda 3B çizim açılamadı."; return; }
         yuk.remove(); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = def.pozlama || 0.95; r.outputColorSpace = THREE.SRGBColorSpace;
         kap.prepend(r.domElement); r.domElement.className = "sh-cv";
         const sahne = new THREE.Scene();

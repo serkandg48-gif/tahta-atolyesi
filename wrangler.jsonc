@@ -12,7 +12,7 @@
   // Gizli olmayan ayarlar. Gemini anahtarı burada DEĞİL, Cloudflare panelinde Secret olarak durur.
   "vars": {
     "GOOGLE_CLIENT_ID": "559335998298-1717utra0fliq2qnqobugtagar9okr5o.apps.googleusercontent.com",
-    "DAILY_LIMIT": "10",
+    "DAILY_LIMIT": "15",
     "GLOBAL_LIMIT": "400",
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
   },

@@ -50,7 +50,7 @@
 
       const so = { kamera: [0, 2.8, 10], bak: [0, 2.15, 0], fov: 40, env: ["#FFFFFF", "#BFD9F2", "#2A4A70"], sigdir: 10.05, oran: 1.78 };
       T.sahne3(kap, so, api).then((cc) => {
-        if (!cc) { yuk.textContent = "Bu cihazda 3B çizim açılamadı."; return; }
+        if (!cc) { T.uc3dYok(yuk, cfg.yedek || [["matematik-oyun-bloklari-say", "Blokları say"]]); return; }
         c = cc; kur(); yuk.remove(); cfg.seviyeler.length === 1 ? basla(cfg.seviyeler[0][0]) : menuAc();
       });
 

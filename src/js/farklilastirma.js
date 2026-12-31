@@ -232,7 +232,7 @@
   /* ---------- Araçları kaydet ---------- */
   const A = [
     ["Seçim panoları", [
-      ["fk-tictactoe", "Tic-Tac-Toe seçim panosu", "grid", "Çocuk bir sırayı tamamlayan üç görev seçer", izgara(3, "ttt", "Dokuz görev yazın. Çocuk yatay, dikey ya da çapraz bir sırayı tamamlar.")],
+      ["fk-tictactoe", "XOX seçim panosu", "grid", "Çocuk bir sırayı tamamlayan üç görev seçer", izgara(3, "ttt", "Dokuz görev yazın. Çocuk yatay, dikey ya da çapraz bir sırayı tamamlar.")],
       ["fk-bingo", "Bingo seçim panosu", "grid100", "5×5 görev kartı, bir sırayı tamamla", izgara(5, "bingo", "Yirmi beş görev yazın. Çocuk bir sırayı tamamlar.")],
       ["fk-menu", "Öğrenme menüsü", "recipe", "Ana yemek, yan yemek, tatlı", menu],
       ["fk-258", "2-5-8 menüsü", "star", "Puanlı görevlerle hedefe ulaş", puanMenu]]],

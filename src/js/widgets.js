@@ -496,7 +496,7 @@
       const AY = T.AYLAR, now = new Date();
       const ciz = () => {
         const d0 = new Date(now.getFullYear(), now.getMonth() + (w.data.kay || 0), 1), y = d0.getFullYear(), m = d0.getMonth(), gun = new Date(y, m + 1, 0).getDate();
-        const g = h("div.tk-grid", ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"].map((x) => h("b", x)));
+        const g = h("div.tk-grid", ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((x) => h("b", x)));
         for (let i = 0; i < (d0.getDay() + 6) % 7; i++) g.append(h("span"));
         for (let d = 1; d <= gun; d++) { const dt = new Date(y, m, d), kapali = T.cal.closedReason(dt), hs = dt.getDay() === 0 || dt.getDay() === 6;
           const dg = T.dogumGunuOlanlar ? T.dogumGunuOlanlar(T.store.activeClass(), dt) : [];

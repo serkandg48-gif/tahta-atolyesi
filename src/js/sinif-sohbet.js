@@ -38,7 +38,7 @@
           g.addEventListener("click", sec); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sec(); } });
           svg.append(g); };
         dugum("ogr", "Öğretmen", "Öğrt.");
-        st.forEach((s) => dugum(s.id, s.name, s.name.split(" ")[0].slice(0, 7)));
+        st.forEach((s) => dugum(s.id, s.name, T.kisaAd(s.name, st.map((x) => x.name)).slice(0, 9)));
         const konusan = st.filter((s) => say[s.id]).length;
         bilgi.textContent = d.sira.length ? konusan + " / " + n + " öğrenci söz aldı" : "Konuşana dokun";
         ozetKutu.hidden = !d.ozet;
@@ -49,7 +49,7 @@
           const enCok = st.filter((s) => say[s.id]).sort((a, b) => say[b.id] - say[a.id]).slice(0, 3);
           ozetKutu.replaceChildren(h("h3", "Sohbetimiz nasıl geçti?"),
             h("p", d.sira.length + " kez söz alındı. " + ogrSay + " kez öğretmen, " + ogrSiz + " kez öğrenciler konuştu."),
-            h("p", ard >= 3 ? "Öğretmene dönmeden en uzun " + ard + " öğrenci art arda konuştu. Söz öğrenciler arasında dolaştı." : "Söz çoğunlukla öğretmen üzerinden geçti. Bir dahaki sefere öğrencilerin birbirine yanıt vermesini deneyebiliriz."),
+            h("p", d.sira.length < 6 ? "Yorum yapmak için biraz daha konuşma gerekiyor." : ard >= 3 ? "Öğretmene dönmeden en uzun " + ard + " öğrenci art arda konuştu. Söz öğrenciler arasında dolaştı." : "Söz çoğunlukla öğretmen üzerinden geçti. Bir dahaki sefere öğrencilerin birbirine yanıt vermesini deneyebiliriz."),
             enCok.length ? h("p", "En çok söz alanlar: " + enCok.map((s) => s.name + " (" + say[s.id] + ")").join(", ")) : null,
             sessiz.length ? h("p", "Henüz söz almayanlar: " + sessiz.map((s) => s.name).join(", ")) : h("p", "Herkes en az bir kez söz aldı."),
             h("button.btn.sm.c-chalk", { onclick: () => { d.ozet = false; api.save(); ciz(); } }, "Ağa dön"));
@@ -207,7 +207,7 @@
       body.style.gridTemplateRows = "auto 1fr auto"; body.style.gap = "8px";
       const ust = h("div.is-ust"), pano = h("div.is-pano"), alt = h("div.row", { style: { gap: "6px", justifyContent: "center", flexWrap: "wrap" } });
       body.append(ust, pano, alt);
-      const ad = (id) => ((api.cls().students.find((x) => x.id === id) || {}).name || "").split(" ")[0];
+      const ad = (id) => { const L = api.cls().students.map((x) => x.name); return T.kisaAd((api.cls().students.find((x) => x.id === id) || {}).name || "", L); };
       const grupla = () => { const p = T.shuffle(gelenler(api.cls())); const gs = Array.from({ length: d.n }, () => []); p.forEach((s, i) => gs[i % d.n].push(s.id)); if (T.kuralGrupla) T.kuralGrupla(gs); d.gruplar = gs; d.tur = 0; d.durum = "hazir"; api.save(); ciz(); };
       const basla = () => { if (!d.gruplar.length) grupla(); T.sound.unlock(); d.durum = "calis"; d.bitis = Date.now() + d.dk * 60000; api.save(); ciz(); };
       const gecis = () => { d.durum = "gecis"; d.bitis = Date.now() + 45000; T.sound.bell(); api.save(); ciz(); };

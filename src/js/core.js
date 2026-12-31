@@ -452,3 +452,21 @@ T.uiOlcek = (function () {
   addEventListener("resize", uygula); uygula();
   return { secim, uygula, yaz: (v) => { try { localStorage.setItem(A, v); } catch (e) {} uygula(); } };
 })();
+/* 3B yedeği: WebGL açılmayan tahtalarda (eski Pardus ETAP vb.) boş ekran yerine düz sürüm ya da benzer 2B etkinlik. */
+T.webglVar = (() => { let v; return () => { if (v === undefined) { try { const c = document.createElement("canvas"); v = !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { v = false; } } return v; }; })();
+T.uc3dYedek = function (host, eski) {
+  host.replaceChildren(T.h("p.hint", { style: { margin: "0 0 8px", color: "var(--chalk)" } }, "Bu tahta 3B çizimi açamadı, oyunun düz sürümü açıldı."));
+  try { eski(host); } catch (e) { console.error(e); host.append(T.h("p", "Oyun açılamadı.")); }
+};
+T.uc3dYok = function (el, secenekler) {
+  el.replaceChildren(T.h("div", { style: { display: "grid", gap: "12px", justifyItems: "center", textAlign: "center", padding: "12px" } },
+    T.h("b", { style: { fontSize: "22px" } }, "Bu tahta 3B çizimi açamadı."),
+    T.h("span", "Aynı beceriyi çalışan düz etkinliklerden birini açabilirsiniz:"),
+    T.h("div.row", { style: { justifyContent: "center", gap: "10px" } }, secenekler.map(([hash, ad]) => T.h("button.btn.big.c-leaf", { onclick: () => T.go(hash) }, ad)))));
+};
+/* Kısa ad: genelde ilk ad; sınıfta karışabilecek biri varsa ("Ali Can" ile "Can", iki "Ali") tam ad. */
+T.kisaAd = function (ad, liste) {
+  const p = String(ad || "").trim().split(/\s+/); if (p.length < 2) return p[0] || "";
+  const ilkler = (liste || []).filter((x) => x && x !== ad).map((x) => String(x).trim().split(/\s+/)[0]);
+  return p.some((w) => ilkler.includes(w)) ? p.join(" ") : p[0];
+};

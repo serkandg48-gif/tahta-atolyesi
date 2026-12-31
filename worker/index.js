@@ -368,12 +368,27 @@ async function api(request, env, path) {
     const images = (Array.isArray(b.images) ? b.images : [])
       .filter((x) => x && /^image\/(jpeg|png|webp|heic|heif)$/.test(x.mime) && typeof x.data === "string" && x.data.length < 6e6);
     const gun = today(), k = kota(env, user.email), gk = genel(env);
+    /* Önbellek: aynı istek (fotoğrafsız) daha önce üretildiyse ücretsiz kotadan harcamadan verilir.
+       Aynı öğretmen aynı isteği yeniden gönderirse ("yeniden üret") ona görmediği bir sürüm gider, hepsini gördüyse yenisi üretilir.
+       Kayıtlar 7 gün tutulur, istek başına en çok 5 sürüm. Depo olarak SesDeposu sınıfı kullanılır (yeni yapılandırma gerekmez). */
+    const ozet = async (x) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(x)))].map((v) => v.toString(16).padStart(2, "0")).join("");
+    let ob = null, obAnahtar = "", kayit = null, kim = "";
+    if (!images.length) {
+      try {
+        const h = await ozet((b.json ? "j|" : "t|") + prompt); obAnahtar = "ai:" + h; kim = (await ozet("u|" + user.email)).slice(0, 16);
+        ob = env.SES.get(env.SES.idFromName("ai-onbellek:" + h.slice(0, 2)));
+        kayit = await ob.al(obAnahtar);
+        if (kayit && Date.now() - kayit.t > 7 * 864e5) kayit = null;
+        const v = kayit && kayit.v.find((x) => !x.u.includes(kim));
+        if (v) { v.u.push(kim); v.u = v.u.slice(-300); await ob.koy(obAnahtar, kayit); return json({ text: v.text, quota: await k.durum(gun, limitOf(env)), onbellek: true }); }
+      } catch { ob = null; }
+    }
     const q = await k.kullan(gun, limitOf(env));
-    if (!q.ok) return json({ error: { code: "limit", message: `Bugünlük ${q.limit} yapay zekâ hakkının hepsini kullandın. Hakkın gece 00.00'da yenilenir.` }, quota: q }, 429);
+    if (!q.ok) return json({ error: { code: "limit", message: `Bugünlük ${q.limit} yapay zekâ hakkının hepsini kullandın. Hakkın gece 00.00'da yenilenir. Bu arada örneklerle devam edebilirsin.` }, quota: q }, 429);
     const gq = await gk.kullan(gun, globalOf(env));
     if (!gq.ok) {
       await k.iade(gun);
-      return json({ error: { code: "global_limit", message: "Sitenin bugünlük ortak yapay zekâ hakkı doldu. Yarın yeniden açılacak, senin hakkından düşülmedi." }, quota: { used: q.used - 1, limit: q.limit, left: q.left + 1 } }, 429);
+      return json({ error: { code: "global_limit", message: "Bugün bütün öğretmenlerin paylaştığı ücretsiz yapay zekâ hakkı doldu. Yarın sabah yeniden açılacak, senin hakkından düşülmedi. Kendi yapay zekâsı olan tahtalarda kısa işler çalışmaya devam eder." }, quota: { used: q.used - 1, limit: q.limit, left: q.left + 1 } }, 429);
     }
     let g;
     try { g = await gemini(env, prompt, images, !!b.json); } catch { g = { fail: "network" }; }
@@ -383,6 +398,7 @@ async function api(request, env, path) {
       if (g.fail === "busy") return json({ error: { code: "busy", message: "Yapay zekâ şu an çok yoğun. Birkaç dakika sonra tekrar dene, hakkından düşülmedi." }, quota: back }, 503);
       return json({ error: { code: "upstream", message: "Yapay zekâ yanıt vermedi (" + g.fail + " " + (g.status || "") + "). Biraz sonra tekrar dene, hakkından düşülmedi." }, quota: back }, 502);
     }
+    if (ob) { try { const yeni = kayit || { t: Date.now(), v: [] }; yeni.v.push({ text: g.text, u: [kim] }); yeni.v = yeni.v.slice(-5); await ob.koy(obAnahtar, yeni); } catch {} }
     return json({ text: g.text, quota: q });
   }
 

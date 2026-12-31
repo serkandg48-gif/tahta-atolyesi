@@ -545,3 +545,4 @@ input[type="range"] { accent-color: var(--sky); width: 100%; }
 .oc-kod { font-weight: 700; white-space: nowrap; }
 .oc-item details { margin: 4px 0 0 28px; font-size: 14px; color: var(--ink-soft, #555); }
 .oc-item details ul { margin: 4px 0 0; padding-left: 18px; }
+.oa-gizli td:not(.oa-ad) { filter: blur(10px); pointer-events: none; }

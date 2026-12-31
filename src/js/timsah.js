@@ -89,7 +89,7 @@
     const sembol = (s) => (s === ">" ? "Soldakini yer" : s === "<" ? "Sağdakini yer" : "Eşit");
     const ciz = () => {
       afis.replaceChildren(T.h("div.tv-soru", durum === "soru" ? "Timsah her zaman büyük olanı yer. Hangisini yesin?" : durum === "bitti" && sec === R.cevap ? "Doğru! " + R.a + " " + R.cevap + " " + R.b : durum === "bitti" ? "Doğrusu: " + R.a + " " + R.cevap + " " + R.b : "Hap!"),
-        durum === "bitti" ? T.h("div.tv-islem", R.la + "  " + R.cevap + "  " + R.lb) : null);
+        durum === "bitti" && (String(R.la) !== String(R.a) || String(R.lb) !== String(R.b)) ? T.h("div.tv-islem", R.la + "  " + R.cevap + "  " + R.lb) : null);
       Sh.skor(skor, D);
       alt.replaceChildren(...(durum === "soru" ? [">", "=", "<"].map((s) => T.h("button.btn.big.c-chalk.tm-d", { onclick: () => sec_(s) }, T.h("b", s), T.h("small", sembol(s)))) : durum === "bitti" ? [T.h("button.btn.c-leaf.tv-sonraki", { onclick: () => { if (D.takim) D.sira = 1 - D.sira; yeni(); } }, "Sonraki")] : []));
       ayar.replaceChildren(T.h("div.seg", [[0, "10'a kadar"], [1, "100'e kadar"], [2, "1000 ve işlemler"]].map(([k, l]) => T.h("button", { "aria-pressed": String(L === k), onclick: () => { L = k; yeni(); } }, l))),

@@ -16,6 +16,8 @@
   const SENTENCES = ["Ela, nane al.", "Ali, nane al.", "Anne, lale al.", "Ela, limon al.", "Ali, kalem al.", "Ela, kalemi al.", "Melek, lokum al.", "Nur, kuru erik al.", "Okul tatil oldu.", "Tarık kumu eler.", "Kerem kulaklarını tıkar.", "Ali, kalemini tut.", "Nurten limonata alır.", "Anne ekmek alır.", "Ümit okula erken gelir.", "Ömer trenle okula gider.", "Mert ile Ela kumda oynar.", "Kedi mama ile oynar.", "Kemal okul kitabını okur.", "Lale ile Nil okulda oturur.", "Dedem bize simit aldı.", "Bulut gibi yumuşak bir kedimiz var.", "Sabah erkenden okula gittik.", "Güneş doğunca kuşlar öttü.", "Çiçekleri her gün sularız."];
   const PICS = [["at", "🐴"], ["ana", "👩"], ["nane", "🌿"], ["el", "✋"], ["elma", "🍎"], ["etek", "👗"], ["ekmek", "🍞"], ["inek", "🐮"], ["ilaç", "💊"], ["limon", "🍋"], ["lale", "🌷"], ["ok", "🏹"], ["okul", "🏫"], ["kalem", "✏️"], ["kek", "🍰"], ["kedi", "🐱"], ["kitap", "📘"], ["kule", "🗼"], ["kutu", "📦"], ["uçak", "✈️"], ["roket", "🚀"], ["robot", "🤖"], ["ırmak", "🏞️"], ["ışık", "💡"], ["mum", "🕯️"], ["muz", "🍌"], ["mantar", "🍄"], ["üzüm", "🍇"], ["simit", "🥨"], ["saat", "⌚"], ["ördek", "🦆"], ["yumurta", "🥚"], ["yıldız", "⭐"], ["deniz", "🌊"], ["davul", "🥁"], ["zil", "🔔"], ["zürafa", "🦒"], ["çanta", "🎒"], ["çiçek", "🌸"], ["balık", "🐟"], ["bulut", "☁️"], ["gemi", "🚢"], ["güneş", "☀️"], ["şeker", "🍬"], ["şapka", "👒"], ["ceviz", "🌰"], ["pasta", "🎂"], ["peynir", "🧀"], ["havuç", "🥕"], ["horoz", "🐓"], ["dağ", "⛰️"], ["ağaç", "🌳"], ["vazo", "🏺"], ["fil", "🐘"], ["fare", "🐭"], ["tavuk", "🐔"], ["top", "⚽"], ["tren", "🚂"], ["karpuz", "🍉"], ["kiraz", "🍒"], ["anahtar", "🔑"], ["arı", "🐝"], ["ayı", "🐻"], ["aslan", "🦁"], ["araba", "🚗"], ["tilki", "🦊"], ["nine", "👵"], ["anne", "👩"], ["et", "🥩"], ["kale", "🏰"], ["kum", "⛱️"], ["mama", "🥣"], ["kurt", "🐺"], ["kemik", "🦴"], ["tekne", "⛵"], ["kumru", "🕊️"], ["kukla", "🧸"], ["süt", "🥛"], ["sabun", "🧼"], ["yaprak", "🍃"], ["yol", "🛣️"], ["yılan", "🐍"], ["dede", "👴"], ["zar", "🎲"], ["zeytin", "🫒"], ["çay", "🍵"], ["bebek", "👶"], ["bal", "🍯"], ["göz", "👁️"], ["gül", "🌹"], ["cam", "🪟"], ["ceket", "🧥"], ["pul", "📮"], ["fener", "🏮"], ["jeton", "🪙"], ["armut", "🍐"], ["vapur", "⛴️"]];
   T.ilkOkuma = { ORDER, VOW, WORDS, SENTENCES, NAMES, PICS, learned: () => learned(), setLearned: (a) => setLearned(a), okWord: (w, L) => okWord(w, L) };
+  /* Aynı resme çocuk başka ad verebilir; ses avında adlar sesi farklı içeriyorsa resim o tur için sorulmaz. */
+  const BASKA_AD = { tekne: ["yelkenli", "gemi"], ana: ["anne", "kadın", "abla"], anne: ["ana", "kadın", "abla"], kum: ["şemsiye", "plaj"], mama: ["kâse", "çorba"], ırmak: ["nehir", "dere"], kukla: ["ayıcık", "oyuncak"], kumru: ["güvercin"], pul: ["posta"], cam: ["pencere"], vazo: ["testi"], nine: ["nene", "babaanne", "anneanne"], kule: ["Eyfel"], deniz: ["dalga"], ilaç: ["hap"], kitap: ["defter"], kek: ["pasta"], yol: ["otoyol"], et: ["biftek"], kale: ["şato", "saray"], fener: ["lamba"], saat: ["kol saati"], kemik: ["köpek kemiği"], top: ["futbol topu"] };
   const emojiOf = (w) => (PICS.find((p) => p[0] === T.trLower(w)) || [])[1];
 
   /* ---------- Bölüm ---------- */
@@ -54,12 +56,13 @@
       const grid = h("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "14px" } });
       const info = h("div.readout", { style: { color: "var(--chalk)", fontSize: "24px" } });
       const has = (w) => (where === "basinda" ? T.trLower(w)[0] === target : T.trLower(w).includes(target));
-      function gen() { const yes = T.shuffle(PICS.filter((p) => has(p[0]))).slice(0, 3); const no = T.shuffle(PICS.filter((p) => !has(p[0]))).slice(0, 8 - yes.length); items = T.shuffle(yes.concat(no)); found = new Set(); checked = false; paint(); }
+      const net = (w) => (BASKA_AD[w] || []).every((b) => has(b) === has(w));
+      function gen() { const P = PICS.filter((p) => net(p[0])); const yes = T.shuffle(P.filter((p) => has(p[0]))).slice(0, 3); const no = T.shuffle(P.filter((p) => !has(p[0]))).slice(0, 8 - yes.length); items = T.shuffle(yes.concat(no)); found = new Set(); checked = false; paint(); }
       function paint() {
         grid.replaceChildren(...items.map(([w, e]) => { const on = found.has(w), ok = has(w);
           return h("button.paper.m-kart", { style: { border: 0, padding: "14px 8px", display: "grid", justifyItems: "center", gap: "4px", cursor: "pointer", outline: on ? `6px solid ${checked ? (ok ? "var(--ok)" : "var(--bad)") : "var(--sky)"}` : checked && ok ? "6px dashed var(--ok)" : "none" },
             onclick: () => { T.speak(w); if (checked) return; on ? found.delete(w) : found.add(w); paint(); } },
-            h("span", { style: { fontSize: "clamp(56px,7vw,96px)", lineHeight: 1 } }, e), checked || on ? h("b", { style: { fontSize: "22px" } }, [...w].map((c) => c === target ? h("span", { style: { color: "#e2473b" } }, c) : c)) : h("b", { style: { fontSize: "22px", opacity: 0 } }, "."));
+            h("span", { style: { fontSize: "clamp(56px,7vw,96px)", lineHeight: 1 } }, e), checked ? h("b", { style: { fontSize: "22px" } }, [...w].map((c) => c === target ? h("span", { style: { color: "#e2473b" } }, c) : c)) : h("b", { style: { fontSize: "22px", opacity: 0 } }, "."));
         }));
         const right = items.filter(([w]) => has(w)).length;
         info.textContent = checked ? `${items.filter(([w]) => has(w) && found.has(w)).length} / ${right} doğru buldun` : `"${target}" sesini ${where === "basinda" ? "başında" : "içinde"} duyduğun resimlere dokun.`;
@@ -185,10 +188,11 @@
         const cell = (t) => h("button.m-blok", { onclick: () => T.speak(t), style: { "--c": "#F6E4C0", fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(26px,3vw,40px)", padding: "8px 14px", minWidth: "84px" } }, t);
         const tablo = (cs) => h("table", { style: { borderCollapse: "separate", borderSpacing: "8px" } },
           h("tr", h("td"), vs.map((v) => h("th", { style: { fontFamily: "var(--display)", fontSize: "28px", color: "#e2473b" } }, v))),
-          cs.map((c) => h("tr", { style: { opacity: L.includes(c) ? 1 : 0.55 } }, h("th", { style: { fontFamily: "var(--display)", fontSize: "28px", color: "#2e9bd6", paddingRight: "8px" } }, c), vs.map((v) => h("td", cell(order === "uu" ? c + v : order === "uu2" ? v + c : c + v + c))))));
+          (order === "uu2" ? cs : cs.filter((c) => c !== "ğ")).map((c) => h("tr", { style: { opacity: L.includes(c) ? 1 : 0.55 } }, h("th", { style: { fontFamily: "var(--display)", fontSize: "28px", color: "#2e9bd6", paddingRight: "8px" } }, c), vs.map((v) => h("td", cell(order === "uu" ? c + v : order === "uu2" ? v + c : c + v + c))))));
         /* geniş ekranda (tahta) satırlar yan yana iki tabloya bölünür: hepsi aynı anda görünür */
         const iki = innerWidth >= 1400 && cs.length > 8, yari = Math.ceil(cs.length / 2);
-        tbl.replaceChildren(h("div", { style: { display: "flex", gap: "40px", justifyContent: "center", alignItems: "flex-start" } }, iki ? [tablo(cs.slice(0, yari)), tablo(cs.slice(yari))] : tablo(cs)));
+        const gNot = order !== "uu2" && cs.includes("ğ") ? h("p.hint", { style: { textAlign: "center", margin: "8px 0 0" } }, "Türkçede hece ğ ile başlamaz. ğ, \"ünlü + ünsüz\" hecelerinde görünür: ağ, eğ, iğ.") : null;
+        tbl.replaceChildren(h("div", { style: { display: "flex", gap: "40px", justifyContent: "center", alignItems: "flex-start" } }, iki ? [tablo(cs.slice(0, yari)), tablo(cs.slice(yari))] : tablo(cs)), gNot);
       }
       host.append(h("div.row", h("div.seg", [["uu", "ünsüz + ünlü (na)"], ["uu2", "ünlü + ünsüz (an)"], ["uuu", "ünsüz + ünlü + ünsüz (nan)"]].map(([v, l]) => h("button", { "aria-pressed": String(v === order), onclick: (e) => { order = v; e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.target))); paint(); } }, l))),
         h("div.seg", [["tum", "Bütün sesler"], ["ogr", "Öğrendiklerimiz"]].map(([v, l]) => h("button", { "aria-pressed": String(v === kapsam), onclick: (e) => { kapsam = v; e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.target))); paint(); } }, l))),
@@ -236,7 +240,7 @@
       const box = h("div.mat.mat-pad.m-masa", { style: { minHeight: "auto", display: "grid", gap: "20px", justifyItems: "center" } });
       function next() {
         if (!pool.length) { box.replaceChildren(h("p", { style: { fontSize: "20px" } }, "Bu seslerle henüz cümle kurulamıyor. Kelime kuralım oyunuyla devam edin; birkaç ses sonra cümleler açılacak.")); return; }
-        const sent = T.pick(pool), words = sent.split(" "); let picked = [];
+        const sent = T.pick(pool), yalin = (x) => x.replace(/[.,!?]/g, ""), words = sent.split(" ").map(yalin); let picked = [];
         let mixed = T.shuffle(words.map((x, i) => ({ x, i }))); if (mixed.every((m, i) => m.i === i) && words.length > 1) mixed.reverse();
         const line = h("div", { style: { minHeight: "80px", fontFamily: "var(--display)", fontWeight: 700, fontSize: "clamp(32px,4vw,54px)", textAlign: "center" } });
         const cards = h("div.row", { style: { justifyContent: "center", gap: "10px" } });
@@ -244,10 +248,10 @@
           line.textContent = picked.map((p) => p.x).join(" ") || " ";
           cards.replaceChildren(...mixed.map((m) => h("button.btn.big.m-blok", { style: { "--c": "#F2B33D", fontSize: "34px", fontFamily: "var(--display)", visibility: picked.includes(m) ? "hidden" : "visible" }, onclick: () => {
             picked.push(m); T.speak(m.x.replace(/[.,]/g, "")); paintC();
-            if (picked.length === words.length) { if (picked.map((p) => p.x).join(" ") === sent) { T.sound.ok(); setTimeout(() => T.speak(sent), 300); line.style.color = "#1e6b33"; } else { T.sound.no(); setTimeout(() => { picked = []; line.style.color = ""; paintC(); }, 1000); } }
+            if (picked.length === words.length) { if (picked.map((p) => p.x).join(" ") === words.join(" ")) { T.sound.ok(); line.textContent = sent; setTimeout(() => T.speak(sent), 300); line.style.color = "#1e6b33"; } else { T.sound.no(); setTimeout(() => { picked = []; line.style.color = ""; paintC(); }, 1000); } }
           } }, m.x)));
         };
-        box.replaceChildren(line, cards, h("div.row", h("button.btn.c-chalk", { onclick: () => { picked = []; line.style.color = ""; paintC(); } }, T.icon("reset"), "Baştan"), h("button.btn.c-chalk", { onclick: next }, T.icon("next"), "Başka cümle"), h("span.hint", "Cümle büyük harfle başlar, noktayla biter.")));
+        box.replaceChildren(line, cards, h("div.row", h("button.btn.c-chalk", { onclick: () => { picked = []; line.style.color = ""; paintC(); } }, T.icon("reset"), "Baştan"), h("button.btn.c-chalk", { onclick: next }, T.icon("next"), "Başka cümle"), h("span.hint", "Cümle büyük harfle başlar. Doğru dizince noktalama işareti kendiliğinden gelir.")));
         paintC();
       }
       host.append(box); next();

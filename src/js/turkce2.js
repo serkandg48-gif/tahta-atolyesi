@@ -254,7 +254,7 @@ JSON: {"baslik":"", "metin":"", "kelimeler":[{"k":"","a":""}], "coktan":[{"s":""
   });
 
   /* ---------- 4. Eş ve zıt anlam ---------- */
-  const ES = [["büyük", "iri"], ["hızlı", "çabuk"], ["cevap", "yanıt"], ["kırmızı", "al"], ["siyah", "kara"], ["beyaz", "ak"], ["doktor", "hekim"], ["yıl", "sene"], ["ad", "isim"], ["armağan", "hediye"], ["misafir", "konuk"], ["yaşlı", "ihtiyar"], ["fakir", "yoksul"], ["okul", "mektep"], ["öğrenci", "talebe"], ["mutlu", "sevinçli"]];
+  const ES = [["büyük", "iri"], ["hızlı", "çabuk"], ["cevap", "yanıt"], ["kırmızı", "al"], ["siyah", "kara"], ["beyaz", "ak"], ["doktor", "hekim"], ["yıl", "sene"], ["ad", "isim"], ["armağan", "hediye"], ["misafir", "konuk"], ["yaşlı", "ihtiyar"], ["fakir", "yoksul"], ["kolay", "basit"], ["söz", "kelime"], ["mutlu", "sevinçli"]];
   const ZIT = [["büyük", "küçük"], ["uzun", "kısa"], ["sıcak", "soğuk"], ["açık", "kapalı"], ["hızlı", "yavaş"], ["gece", "gündüz"], ["iyi", "kötü"], ["dolu", "boş"], ["ağır", "hafif"], ["ileri", "geri"], ["temiz", "kirli"], ["ince", "kalın"], ["erken", "geç"], ["alçak", "yüksek"], ["kolay", "zor"], ["eski", "yeni"], ["var", "yok"], ["genç", "yaşlı"]];
   tool("es-zit", {
     title: "Eş ve zıt anlam", icon: "turn", tone: "leaf", short: "Kelime çiftlerini eşleştir",
@@ -273,7 +273,7 @@ JSON: {"baslik":"", "metin":"", "kelimeler":[{"k":"","a":""}], "coktan":[{"s":""
   });
 
   /* ---------- 5. Noktalama ve büyük harf ---------- */
-  const SON = [["Bugün hava çok güzel", "."], ["Okula kaç yaşında başladın", "?"], ["Eyvah, süt taştı", "!"], ["Yarın parka gidecek miyiz", "?"], ["Kitabımı çantama koydum", "."], ["Ne kadar güzel bir resim", "!"], ["Adın ne", "?"], ["Kediler balık sever", "."], ["Dikkat et, düşeceksin", "!"], ["Bu kalem senin mi", "?"], ["Annem bize çorba yaptı", "."], ["Yaşasın, kar yağıyor", "!"]];
+  const SON = [["Kitabını masaya bıraktı", "."], ["Okula kaç yaşında başladın", "?"], ["Eyvah, süt taştı", "!"], ["Yarın parka gidecek miyiz", "?"], ["Kitabımı çantama koydum", "."], ["Ne kadar güzel bir resim", "!"], ["Adın ne", "?"], ["Kediler balık sever", "."], ["Dikkat et, düşeceksin", "!"], ["Bu kalem senin mi", "?"], ["Annem bize çorba yaptı", "."], ["Yaşasın, kar yağıyor", "!"]];
   const BUYUK = [["ayşe ile mehmet izmir'e gitti.", [0, 2, 3]], ["dedem her yaz antalya'ya gelir.", [0, 3]], ["köpeğimizin adı karabaş.", [0, 2]], ["atatürk 1881 yılında selanik'te doğdu.", [0, 3]], ["kardeşim zeynep çok kitap okur.", [0, 1]], ["yarın ege denizi'ne gideceğiz.", [0, 1, 2]], ["türkiye'nin başkenti ankara'dır.", [0, 2]], ["teyzem pazartesi günü bursa'dan geldi.", [0, 3]], ["sınıfımızın en uzun boylusu can.", [0, 4]]];
   tool("noktalama", {
     title: "Noktalama ve büyük harf", icon: "spell", tone: "sky", grades: [1, 4], short: "Cümle sonu işareti ve büyük harf avı",

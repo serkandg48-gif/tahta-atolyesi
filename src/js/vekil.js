@@ -1,4 +1,4 @@
-/* Dersimi dolduracak öğretmene notlar.
+/* Yerime derse girecek öğretmene notlar.
    Öğretmen okula gelemeyeceği gün için notlarını, kitap sayfalarını ve dosyalarını hazırlar.
    Ders saatleri, görevliler, oturma planı ve sınıf listesi kendiliğinden eklenir.
    Gelen öğretmen "Notları aç" ile her şeyi tek sayfada görür, isterse yazdırır. Dosyalar bu cihazda saklanır. */
@@ -55,7 +55,7 @@
       gorev.length ? bolum("Görevliler", h("ul.vk-gorev", gorev.map(([g, sid]) => h("li", h("b", g), ": " + ad(sid))))) : null,
       oturma && oturma.length ? bolum("Oturma planı", h("p.hint", "Tahtaya bakan yerden görünüş."), h("div.vk-oturma", { style: { gridTemplateColumns: "repeat(" + (c.students.length > 24 ? 4 : 3) + ", 1fr)" } }, oturma.map((m) => h("div.vk-sira", m.map((sid) => h("span", ad(sid) || "·")))))) : null,
       !baski && v.dosyalar.length ? bolum("Dosyalar", h("div.vk-dosyalar", v.dosyalar.map((d) => h("button.btn.c-chalk", { onclick: () => dosyaAc(d) }, T.icon(/pdf/.test(d.tur) ? "book" : "frame"), d.ad)))) : null,
-      baski && v.dosyalar.length ? bolum("Dosyalar", h("p", "Tahtadaki Dersimi dolduracak öğretmene notlar sayfasında: " + v.dosyalar.map((d) => d.ad).join(", "))) : null,
+      baski && v.dosyalar.length ? bolum("Dosyalar", h("p", "Tahtadaki Yerime derse girecek öğretmene notlar sayfasında: " + v.dosyalar.map((d) => d.ad).join(", "))) : null,
       bolum("Sınıf listesi (" + c.students.length + ")", h("p.vk-liste", c.students.map((x) => x.name).join(", "))));
   }
 
@@ -101,11 +101,11 @@
   }
 
   T.sections.vekil = {
-    title: "Dersimi dolduracak öğretmene notlar", icon: "teacher", tone: "grape", desc: "Okula gelemediğin gün için notlar, sayfalar ve dosyalar",
+    title: "Yerime derse girecek öğretmene notlar", icon: "teacher", tone: "grape", desc: "Okula gelemediğin gün için notlar, sayfalar ve dosyalar",
     render(view, sub) {
       const wrap = h("div.view-inner.vk"); view.append(wrap);
       const oku = sub === "oku";
-      wrap.append(h("div.page-head", h("h1", oku ? "Öğretmene notlar" : "Dersimi dolduracak öğretmene notlar"),
+      wrap.append(h("div.page-head", h("h1", oku ? "Öğretmene notlar" : "Yerime derse girecek öğretmene notlar"),
         h("div.sub", oku ? "Bugün sınıfa gelen öğretmen için hazırlandı." : "Okula gelemeyeceğin gün için hazırla. Gelen öğretmen Notları aç ile hepsini tek sayfada görür."),
         h("div.grow"),
         h("div.row", { style: { gap: "8px" } },

@@ -22,7 +22,7 @@
       const sahneEl = h("div.ks-sahne.hm-sahne", kap, tarif, raf, ust, alt, yuk);
       host.append(sahneEl);
       Promise.all([T.sahne3(kap, { kamera: [0.1, 1.75, 6.0], bak: [0.3, 1.55, 0], fov: 38, env: ["#FFF6E8", "#F1D9B8", "#7A5638"] }, api), T.modelYukle("mutfak").catch(() => null), T.modelYukle("erkek")])
-        .then(([c, mut]) => { if (!c) { yuk.textContent = "Bu cihazda 3B çizim açılamadı."; return; } kur(c, mut).catch((e) => { console.error(e); yuk.textContent = "Mutfak kurulamadı."; }); })
+        .then(([c, mut]) => { if (!c) { T.uc3dYok(yuk, [["birinci-hece-makinesi", "Hece makinesi"], ["birinci-kelime-kur", "Kelime oluşturalım"]]); return; } kur(c, mut).catch((e) => { console.error(e); yuk.textContent = "Mutfak kurulamadı."; }); })
         .catch((e) => { console.error(e); yuk.textContent = "Mutfak yüklenemedi. Sayfayı yenileyip tekrar dene."; });
 
       async function kur(c, mut) {

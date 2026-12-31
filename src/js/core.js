@@ -476,7 +476,7 @@ T.kisaAd = function (ad, liste) {
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#E8544E", "#9C1E1A"] };
+  const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#F2A93B", "#B8741A"] };
   T.tabanBloklari = function (n, op = {}) {
     const H = Math.floor(n / 100), O = Math.floor((n % 100) / 10), B = n % 10, U = 12, P = U * 10;
     const pAra = 26, cAra = 10, bes = 16, grupAra = 34, hucre = 22, BU = 15;

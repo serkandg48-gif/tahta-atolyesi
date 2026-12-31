@@ -1,4 +1,4 @@
-window.SURUM="2e307c4512";
+window.SURUM="b89b8785ca";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -478,7 +478,7 @@ T.kisaAd = function (ad, liste) {
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#E8544E", "#9C1E1A"] };
+  const RENK = { y: ["#4C86E8", "#1E4BA8"], o: ["#34B55A", "#16752C"], b: ["#F2A93B", "#B8741A"] };
   T.tabanBloklari = function (n, op = {}) {
     const H = Math.floor(n / 100), O = Math.floor((n % 100) / 10), B = n % 10, U = 12, P = U * 10;
     const pAra = 26, cAra = 10, bes = 16, grupAra = 34, hucre = 22, BU = 15;
@@ -7720,8 +7720,9 @@ T.yuzen = TahtaYap("ana");
     const d = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.35, 64), new THREE.MeshStandardMaterial({ color: renk, roughness: 0.45, metalness: 0.1 })); d.rotation.x = Math.PI / 2; g.add(d);
     const yuz = new THREE.Mesh(new THREE.CircleGeometry(0.98, 64), new THREE.MeshStandardMaterial({ map: c.sayiDoku(metin, "#FFFFFF", kesik ? "#E5E9F0" : "#EEF3F8", "#1B2A4A", true), roughness: 0.4 })); yuz.position.z = 0.181; g.add(yuz); g.userData.yuz = yuz; return c.golge(g); };
   PARCA.blok = (c, grup, n, x0 = -6) => { const { THREE } = c, U = 0.34;
-    const mat = new THREE.MeshPhysicalMaterial({ color: 0x7fc6f2, roughness: 0.35, clearcoat: 0.6 }), cizgi = new THREE.LineBasicMaterial({ color: 0x2b6a99 });
-    const kup = (x, y, z, sx, sy, sz) => { const geo = new THREE.BoxGeometry(sx * U, sy * U, sz * U); const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); c.golge(m); grup.add(m);
+    /* basamak başına ayrı renk: yüzlük mavi, onluk yeşil, birlik turuncu */
+    const MAT = { 100: new THREE.MeshPhysicalMaterial({ color: 0x4c86e8, roughness: 0.35, clearcoat: 0.6 }), 10: new THREE.MeshPhysicalMaterial({ color: 0x34b55a, roughness: 0.35, clearcoat: 0.6 }), 1: new THREE.MeshPhysicalMaterial({ color: 0xf2a93b, roughness: 0.35, clearcoat: 0.6 }) }, cizgi = new THREE.LineBasicMaterial({ color: 0x1b2a4a, transparent: true, opacity: 0.45 });
+    const kup = (x, y, z, sx, sy, sz) => { const geo = new THREE.BoxGeometry(sx * U, sy * U, sz * U); const m = new THREE.Mesh(geo, MAT[sx * sz]); m.position.set(x, y, z); c.golge(m); grup.add(m);
       const kenar = new THREE.LineSegments(new THREE.EdgesGeometry(geo), cizgi); m.add(kenar);
       /* birim çizgileri */
       const pts = []; for (let i = 1; i < sx; i++) { const xx = -sx * U / 2 + i * U; pts.push(xx, sy * U / 2 + 0.002, -sz * U / 2, xx, sy * U / 2 + 0.002, sz * U / 2); } for (let j = 1; j < sz; j++) { const zz = -sz * U / 2 + j * U; pts.push(-sx * U / 2, sy * U / 2 + 0.002, zz, sx * U / 2, sy * U / 2 + 0.002, zz); }
@@ -10878,7 +10879,7 @@ T.widgets.stopwatch.group = "Gizli";
         return r;
       }
       function bloklariKur(n, yenidenDiz) {
-        if (!DOK) DOK = { y: izgara("#3F7BE6", "#1E4BA8"), o: izgara("#2FB24C", "#16752C"), b: izgara("#E2403A", "#9C1E1A") };
+        if (!DOK) DOK = { y: izgara("#3F7BE6", "#1E4BA8"), o: izgara("#2FB24C", "#16752C"), b: izgara("#F2A93B", "#B8741A") };
         bloklar.clear();
         const u = 0.2, yuz = Math.floor(n / 100), on = Math.floor((n % 100) / 10), bir = n % 10;
         const plaka = () => new THREE.Mesh(new THREE.BoxGeometry(10 * u, 10 * u, u), [malz("y", 1, 10), malz("y", 1, 10), malz("y", 10, 1), malz("y", 10, 1), malz("y", 10, 10), malz("y", 10, 10)]);
@@ -11668,7 +11669,8 @@ T.widgets.stopwatch.group = "Gizli";
   /* 3B onluk bloklar */
   function onlukBlok3B(kap, y, o, b) {
     T.sahne3(kap, { kamera: [0.6, 2.6, 9.2], bak: [0, 2.0, 0], fov: 36, env: ["#FFFFFF", "#DCE8F6", "#3C4A60"], sigdir: 9, oran: 1.5 }, null).then((c) => {
-      if (!c) { kap.append(h("p.hint", "3B görünüm açılamadı.")); return; }
+      /* 3B açılmayan tahtada aynı blokları düz çiz, soru boş kalmasın */
+      if (!c) { kap.replaceChildren(T.tabanBloklari(y * 100 + o * 10 + b, { stil: "width:100%;height:100%;max-height:100%;background:#fff;border-radius:14px;padding:12px;box-sizing:border-box" })); return; }
       const THREE = c.THREE; c.sahne.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.3)); const dl = new THREE.DirectionalLight(0xffffff, 1.9); dl.position.set(4, 9, 6); c.sahne.add(dl);
       const zemin = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), new THREE.MeshStandardMaterial({ color: 0xF1E6D2, roughness: 0.95 })); zemin.rotation.x = -Math.PI / 2; c.sahne.add(zemin);
       const u = 0.42, geo = T.yuvKutu(THREE, u * 0.96, u * 0.96, u * 0.96, 0.03), kenar = new THREE.EdgesGeometry(new THREE.BoxGeometry(u * 0.97, u * 0.97, u * 0.97));

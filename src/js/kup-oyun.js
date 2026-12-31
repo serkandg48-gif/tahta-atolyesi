@@ -126,7 +126,8 @@
   /* 3B onluk bloklar */
   function onlukBlok3B(kap, y, o, b) {
     T.sahne3(kap, { kamera: [0.6, 2.6, 9.2], bak: [0, 2.0, 0], fov: 36, env: ["#FFFFFF", "#DCE8F6", "#3C4A60"], sigdir: 9, oran: 1.5 }, null).then((c) => {
-      if (!c) { kap.append(h("p.hint", "3B görünüm açılamadı.")); return; }
+      /* 3B açılmayan tahtada aynı blokları düz çiz, soru boş kalmasın */
+      if (!c) { kap.replaceChildren(T.tabanBloklari(y * 100 + o * 10 + b, { stil: "width:100%;height:100%;max-height:100%;background:#fff;border-radius:14px;padding:12px;box-sizing:border-box" })); return; }
       const THREE = c.THREE; c.sahne.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.3)); const dl = new THREE.DirectionalLight(0xffffff, 1.9); dl.position.set(4, 9, 6); c.sahne.add(dl);
       const zemin = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), new THREE.MeshStandardMaterial({ color: 0xF1E6D2, roughness: 0.95 })); zemin.rotation.x = -Math.PI / 2; c.sahne.add(zemin);
       const u = 0.42, geo = T.yuvKutu(THREE, u * 0.96, u * 0.96, u * 0.96, 0.03), kenar = new THREE.EdgesGeometry(new THREE.BoxGeometry(u * 0.97, u * 0.97, u * 0.97));

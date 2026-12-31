@@ -25,8 +25,9 @@
     const d = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.35, 64), new THREE.MeshStandardMaterial({ color: renk, roughness: 0.45, metalness: 0.1 })); d.rotation.x = Math.PI / 2; g.add(d);
     const yuz = new THREE.Mesh(new THREE.CircleGeometry(0.98, 64), new THREE.MeshStandardMaterial({ map: c.sayiDoku(metin, "#FFFFFF", kesik ? "#E5E9F0" : "#EEF3F8", "#1B2A4A", true), roughness: 0.4 })); yuz.position.z = 0.181; g.add(yuz); g.userData.yuz = yuz; return c.golge(g); };
   PARCA.blok = (c, grup, n, x0 = -6) => { const { THREE } = c, U = 0.34;
-    const mat = new THREE.MeshPhysicalMaterial({ color: 0x7fc6f2, roughness: 0.35, clearcoat: 0.6 }), cizgi = new THREE.LineBasicMaterial({ color: 0x2b6a99 });
-    const kup = (x, y, z, sx, sy, sz) => { const geo = new THREE.BoxGeometry(sx * U, sy * U, sz * U); const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); c.golge(m); grup.add(m);
+    /* basamak başına ayrı renk: yüzlük mavi, onluk yeşil, birlik turuncu */
+    const MAT = { 100: new THREE.MeshPhysicalMaterial({ color: 0x4c86e8, roughness: 0.35, clearcoat: 0.6 }), 10: new THREE.MeshPhysicalMaterial({ color: 0x34b55a, roughness: 0.35, clearcoat: 0.6 }), 1: new THREE.MeshPhysicalMaterial({ color: 0xf2a93b, roughness: 0.35, clearcoat: 0.6 }) }, cizgi = new THREE.LineBasicMaterial({ color: 0x1b2a4a, transparent: true, opacity: 0.45 });
+    const kup = (x, y, z, sx, sy, sz) => { const geo = new THREE.BoxGeometry(sx * U, sy * U, sz * U); const m = new THREE.Mesh(geo, MAT[sx * sz]); m.position.set(x, y, z); c.golge(m); grup.add(m);
       const kenar = new THREE.LineSegments(new THREE.EdgesGeometry(geo), cizgi); m.add(kenar);
       /* birim çizgileri */
       const pts = []; for (let i = 1; i < sx; i++) { const xx = -sx * U / 2 + i * U; pts.push(xx, sy * U / 2 + 0.002, -sz * U / 2, xx, sy * U / 2 + 0.002, sz * U / 2); } for (let j = 1; j < sz; j++) { const zz = -sz * U / 2 + j * U; pts.push(-sx * U / 2, sy * U / 2 + 0.002, zz, sx * U / 2, sy * U / 2 + 0.002, zz); }

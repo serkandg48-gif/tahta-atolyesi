@@ -127,7 +127,7 @@
         return r;
       }
       function bloklariKur(n, yenidenDiz) {
-        if (!DOK) DOK = { y: izgara("#3F7BE6", "#1E4BA8"), o: izgara("#2FB24C", "#16752C"), b: izgara("#E2403A", "#9C1E1A") };
+        if (!DOK) DOK = { y: izgara("#3F7BE6", "#1E4BA8"), o: izgara("#2FB24C", "#16752C"), b: izgara("#F2A93B", "#B8741A") };
         bloklar.clear();
         const u = 0.2, yuz = Math.floor(n / 100), on = Math.floor((n % 100) / 10), bir = n % 10;
         const plaka = () => new THREE.Mesh(new THREE.BoxGeometry(10 * u, 10 * u, u), [malz("y", 1, 10), malz("y", 1, 10), malz("y", 10, 1), malz("y", 10, 1), malz("y", 10, 10), malz("y", 10, 10)]);

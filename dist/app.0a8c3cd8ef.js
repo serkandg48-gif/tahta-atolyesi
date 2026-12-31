@@ -1,4 +1,4 @@
-window.SURUM="cac09b229d";
+window.SURUM="0a8c3cd8ef";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -4111,7 +4111,14 @@ T.yuzen = TahtaYap("ana");
       }
       if (z > 1) { if (dogal * z > yer + 4) { z = Math.max(1, Math.floor((yer / dogal) * 100) / 100); host.style.zoom = z === 1 ? "" : String(z); } return; }
       const yeni = dogal > yer + 4 ? Math.max(0.62, Math.floor((yer / dogal) * 100) / 100) : 1;
-      if (Math.abs(yeni - z) > 0.015) { z = yeni; host.style.zoom = z === 1 ? "" : String(z); }
+      if (Math.abs(yeni - z) <= 0.015) return;
+      /* Küçültünce satırlar sığıp boy kısalır, büyütünce yine kayıp uzar: gidip gelmesin diye
+         büyütmeyi önce aynı karede dene, sığmıyorsa eski boyda kal. */
+      if (yeni > z) {
+        host.style.zoom = yeni === 1 ? "" : String(yeni);
+        if (host.getBoundingClientRect().height > yer + 4) { host.style.zoom = z === 1 ? "" : String(z); return; }
+      }
+      z = yeni; host.style.zoom = z === 1 ? "" : String(z);
     };
     const iste = () => { if (!bekle) bekle = requestAnimationFrame(olc); };
     const gozcu = new ResizeObserver(iste); gozcu.observe(host); Array.from(host.children).forEach((c) => gozcu.observe(c));

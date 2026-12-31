@@ -1,4 +1,4 @@
-window.SURUM="e58c348efd";
+window.SURUM="a46d14de79";
 /* ---- core.js ---- */
 /* Çekirdek yardımcılar. Her şey tek bir T nesnesinde durur. */
 "use strict";
@@ -15527,7 +15527,7 @@ T.KELIME_BANKASI = {"ü":{"hece":["ül","lü","ün","nü","üm","mü","üt","ük
       saskin: [eye.wide, '<ellipse cx="50" cy="68" rx="7" ry="9" fill="#fff" stroke-width="4"/>', '<path d="M26 28q10-6 18 0M56 28q10-6 18 0" stroke-width="4" fill="none"/>'],
       yorgun: [eye.half, '<path d="M38 68h24" stroke-width="4.5"/>', ""],
       endiseli: [eye.normal, '<path d="M34 70q4-6 8 0t8 0t8 0t8 0" stroke-width="4" fill="none"/>', '<path d="M28 31l14-4M72 31l-14-4" stroke-width="4"/>'],
-      uzgun: [eye.normal, '<path d="M32 72q18-16 36 0" stroke-width="5" fill="none"/>', '<path d="M28 30l14 5M72 30l-14 5" stroke-width="4"/>'],
+      uzgun: [eye.normal, '<path d="M32 72q18-16 36 0" stroke-width="5" fill="none"/>', '<path d="M28 35l14 -6M72 35l-14 -6" stroke-width="4"/>'],
       korkmus: [eye.wide, '<path d="M36 70q14-10 28 0" stroke-width="4.5" fill="none"/>', '<path d="M27 33l15 -7M73 33l-15 -7" stroke-width="4"/>'],
       kizgin: [eye.normal, '<path d="M34 72q16-12 32 0" stroke-width="5" fill="none"/>', '<path d="M26 30l16 8M74 30l-16 8" stroke-width="5"/>'],
     }[d[0]];
